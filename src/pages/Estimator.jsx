@@ -1,5 +1,5 @@
 import { Seo } from '../components/common/Seo.jsx';
-import { PageHero } from '../components/common/PageHero.jsx';
+import { PageIntro } from '../components/common/PageHero.jsx';
 import { Container } from '../components/common/Container.jsx';
 import { Section } from '../components/common/Section.jsx';
 import { CostEstimator } from '../components/estimator/CostEstimator.jsx';
@@ -16,14 +16,24 @@ export function Estimator() {
     <>
       <Seo path={ROUTES.estimate} />
 
-      <PageHero
+      {/* <PageIntro> — navy opening, no breadcrumb. See Projects.jsx for why. */}
+      <PageIntro
         eyebrow="Cost estimator"
         title="Work out whether your project is within reach."
         lead="Adjust area, specification and contingency to see a live indicative figure. It is a planning tool, not a quotation — but it will tell you quickly whether the numbers need rethinking."
-        breadcrumbs={[{ label: 'Home', to: ROUTES.home }, { label: 'Cost Estimator' }]}
       />
 
-      <Section tone="white">
+      {/* `navy2` — the same ground the Contact page puts its form on.
+
+         That is the whole point of this change. The estimator's controls are
+         already identical to the Contact form's (`bg-field`, `text-brand-black`,
+         `border-line`, `min-h-12 px-4 py-3`, from Fields.jsx) because they were
+         written against the same tokens. What differed was only the ground: the
+         Contact form sits on `navy`/`navy2`, the estimator sat on `white`. A
+         pale form panel on ivory made the estimator look like a different
+         product, and darkening the section makes it match Contact with no change
+         to a single input. */}
+      <Section tone="navy2">
         <Container size="page">
           {!rateIsVerified && (
             <DataNotice tone="warning" title="Illustrative rates — not VNR prices" className="mb-8">
@@ -35,10 +45,10 @@ export function Estimator() {
         </Container>
       </Section>
 
-      <Section tone="mist">
+      <Section tone="navy">
         <Container size="prose">
           <Reveal>
-            <h2 className="font-display text-h2 font-bold text-brand-black text-balance">
+            <h2 className="font-display text-h2 font-bold text-strong text-balance">
               How to read these numbers
             </h2>
           </Reveal>

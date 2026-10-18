@@ -75,6 +75,19 @@ export function StatusBadge({ label, tone = 'neutral', className, icon: Icon }) 
     neutral: 'border-white/15 bg-white/5 text-text-secondary',
     gold: 'border-gold/50 bg-gold/10 text-gold-light',
     dark: 'border-gold/50 bg-gold/10 text-gold-light',
+    /* `plate`: for a badge sitting on a LIGHT surface.
+
+       Project badges are overlaid on whatever occupies the card's media box.
+       A real photograph is dark, so `neutral` is right. But with no photograph
+       the card shows the ivory `PhotoPending` plate — and `neutral` is pale
+       text on a 5% white fill, which on that plate is close to invisible.
+       Measured on the rendered portfolio, "COMPLETED" and "IN PROGRESS" sat
+       at roughly 1.2:1.
+
+       `on-light` re-points the text tokens for the badge's own subtree, so one
+       pill is legible on either backdrop and the caller only has to say which
+       surface it is on. */
+    plate: 'on-light border-brand-gold/35 bg-ivory/85 text-brand-black',
   };
 
   return (

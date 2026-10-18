@@ -633,6 +633,25 @@
     color: var(--color-brand-gold);
   }
 
+  /* -----------------------------------------------------------------------
+     SURFACE-SCOPED COUNT CHIP
+     -----------------------------------------------------------------------
+     A count badge has to stay legible on an ivory section AND on a navy one,
+     and no single alpha does both: white at low alpha vanishes against ivory,
+     black at low alpha vanishes against navy.
+
+     So the dark value is the rule (the site's default ground) and `.on-light`
+     supplies the light one. Declaring it here rather than as two utility
+     strings at the call site means a fifth filter control cannot pick the wrong
+     one. */
+  .vnr-tab-count {
+    background-color: rgb(255 255 255 / 10%);
+  }
+
+  .on-light .vnr-tab-count {
+    background-color: rgb(3 10 18 / 8%);
+  }
+
   /* Reduced motion: the change is instant, and still obvious, because the
      fill and border both change. */
   @media (prefers-reduced-motion: reduce) {

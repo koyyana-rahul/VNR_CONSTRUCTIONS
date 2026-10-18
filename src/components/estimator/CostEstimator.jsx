@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { m, useReducedMotion } from 'motion/react';
-import { AlertCircle, RotateCcw, ArrowRight, Info } from 'lucide-react';
+import { AlertCircle, RotateCcw, ArrowRight, Info, ChevronDown } from 'lucide-react';
 import { Button } from '../common/Button.jsx';
 import { SurfaceCard } from '../common/SurfaceCard.jsx';
 import { DataNotice } from '../common/DataNotice.jsx';
@@ -133,7 +133,7 @@ export function CostEstimator({ className, onEstimateChange }) {
             <div className="mt-4">
               <label
                 htmlFor="construction-type"
-                className="block font-display text-sm font-semibold text-brand-black"
+                className="block font-display text-sm font-semibold text-strong"
               >
                 Construction type
               </label>
@@ -142,7 +142,7 @@ export function CostEstimator({ className, onEstimateChange }) {
                   id="construction-type"
                   value={constructionTypeId}
                   onChange={(e) => setConstructionTypeId(e.target.value)}
-                  className="min-h-12 w-full appearance-none rounded-sm border border-line bg-field px-4 py-3 pr-11 text-brand-black transition-colors focus:border-brand-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-gold-muted"
+                  className="min-h-12 w-full appearance-none rounded-sm border border-line bg-field px-4 py-3 pr-11 text-strong transition-colors focus:border-brand-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-gold-muted"
                 >
                   {CONSTRUCTION_TYPES.map((type) => (
                     <option key={type.id} value={type.id}>
@@ -159,7 +159,7 @@ export function CostEstimator({ className, onEstimateChange }) {
             <div className="mt-6">
               <label
                 htmlFor="area"
-                className="block font-display text-sm font-semibold text-brand-black"
+                className="block font-display text-sm font-semibold text-strong"
               >
                 Total built-up area
               </label>
@@ -179,7 +179,7 @@ export function CostEstimator({ className, onEstimateChange }) {
                     aria-invalid={!areaResult.valid || undefined}
                     className={cn(
                       'min-h-12 w-full rounded-sm border bg-field px-4 py-3',
-                      'font-display text-lg font-semibold tabular-nums text-brand-black',
+                      'font-display text-lg font-semibold tabular-nums text-strong',
                       'transition-colors',
                       areaResult.valid
                         ? 'border-line focus:border-brand-gold'
@@ -241,7 +241,7 @@ export function CostEstimator({ className, onEstimateChange }) {
 
             {/* Finish level */}
             <fieldset className="mt-7">
-              <legend className="font-display text-sm font-semibold text-brand-black">
+              <legend className="font-display text-sm font-semibold text-strong">
                 Specification / finish level
               </legend>
               <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -281,7 +281,7 @@ export function CostEstimator({ className, onEstimateChange }) {
                         >
                           {isActive && <span className="size-1.5 rounded-full bg-white" />}
                         </span>
-                        <span className="font-display text-sm font-bold text-brand-black">
+                        <span className="font-display text-sm font-bold text-strong">
                           {level.label}
                         </span>
                       </span>
@@ -353,7 +353,7 @@ export function CostEstimator({ className, onEstimateChange }) {
                       />
                       <span className="min-w-0 flex-1">
                         <span className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                          <span className="font-display text-sm font-bold text-brand-black">
+                          <span className="font-display text-sm font-bold text-strong">
                             {option.label}
                           </span>
                           <span className="shrink-0 text-fine font-semibold tabular-nums text-brand-gold-muted">
@@ -412,7 +412,7 @@ export function CostEstimator({ className, onEstimateChange }) {
               <div className="flex items-baseline justify-between gap-3">
                 <label
                   htmlFor="contingency-range"
-                  className="font-display text-sm font-semibold text-brand-black"
+                  className="font-display text-sm font-semibold text-strong"
                 >
                   Fine tune
                 </label>
@@ -461,10 +461,12 @@ export function CostEstimator({ className, onEstimateChange }) {
             className="overflow-hidden"
             aria-live="polite"
           >
-            <SurfaceCard tone="warm" pad="none" className="overflow-hidden border-0">
-            {/* `on-dark`: the estimate header is a deep-navy panel inside an
-                ivory section. Without the reset it inherits the section's
-                light-surface gold and drops to 2.6:1. */}
+            <SurfaceCard pad="none" className="overflow-hidden border-0">
+            {/* `on-dark` is now redundant rather than merely defensive: the surrounding
+                section is navy2, so the dark-surface tokens are already active.
+                It is kept because it is the correct expression of intent — this
+                band is explicitly a dark panel — and because it keeps the band
+                correct if the card is ever reused inside a light section. */}
             <div className="on-dark border-b border-line bg-brand-deep px-5 py-5 sm:px-6">
               <p className="font-display text-label font-bold uppercase tracking-[0.16em] text-brand-gold-light">
                 Indicative estimate
@@ -493,7 +495,7 @@ export function CostEstimator({ className, onEstimateChange }) {
             </div>
 
             <div className="px-5 py-5 sm:px-6">
-              <h2 className="font-display text-sm font-bold text-brand-black">Breakdown</h2>
+              <h2 className="font-display text-sm font-bold text-strong">Breakdown</h2>
 
               <dl className="mt-4 divide-y divide-line">
                 <Row
@@ -527,8 +529,16 @@ export function CostEstimator({ className, onEstimateChange }) {
               </dl>
 
               {/* The mandated disclaimer sits on the card it belongs to, so it is a plain
-              tinted panel rather than another bordered card inside a card. */}
-              <p className="mt-5 rounded-sm bg-brand-mist/45 p-3.5 text-fine leading-relaxed text-text-muted">
+                  tinted panel rather than another bordered card inside a card.
+
+                  This panel has lived on three grounds across its life —
+                  `bg-brand-mist/45` on an ivory card (a muddy navy), a neutral ink tint
+                  for the same light card, and now a dark card — and a literal only
+                  ever suits one of them. A low-alpha white is the correct value on a
+                  dark panel, matching the tint used for the Projects loading skeleton,
+                  and it keeps the body text at its normal muted token rather than
+                  needing a special case. */}
+              <p className="mt-5 rounded-sm border border-line bg-white/5 p-3.5 text-fine leading-relaxed text-text-muted">
                 {ESTIMATOR_DISCLAIMER}
               </p>
 
@@ -580,7 +590,7 @@ function Row({ label, hint, value, total = false, emphasise = false, muted = fal
         <span
           className={cn(
             total || emphasise
-              ? 'font-display font-bold text-brand-black'
+              ? 'font-display font-bold text-strong'
               : 'text-text',
             muted && 'text-text-muted',
           )}
@@ -593,9 +603,9 @@ function Row({ label, hint, value, total = false, emphasise = false, muted = fal
         className={cn(
           'shrink-0 break-all text-right text-fine tabular-nums',
           total
-            ? 'font-display text-base font-extrabold text-brand-black'
+            ? 'font-display text-base font-extrabold text-strong'
             : emphasise
-              ? 'font-display text-sm font-bold text-brand-black'
+              ? 'font-display text-sm font-bold text-strong'
               : 'text-text',
         )}
       >
@@ -605,15 +615,23 @@ function Row({ label, hint, value, total = false, emphasise = false, muted = fal
   );
 }
 
+/**
+ * Chevron for the native <select>.
+ *
+ * Was a hand-rolled inline <svg> path. It drew the same chevron the site draws
+ * everywhere else with lucide — which is installed and is the single icon
+ * library in use — so this was the only control on the site not sourced from it:
+ * a second stroke width and a second rendering path for one glyph. It now uses
+ * `ChevronDown` with the same `strokeWidth={2}` as every other icon, so it
+ * cannot drift from the rest of the set.
+ */
 function SelectChevron() {
   return (
     <span
       aria-hidden="true"
       className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-brand-gold-muted"
     >
-      <svg width="12" height="8" viewBox="0 0 12 8" fill="none">
-        <path d="M1 1.5L6 6.5L11 1.5" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
-      </svg>
+      <ChevronDown className="size-4" strokeWidth={2} />
     </span>
   );
 }

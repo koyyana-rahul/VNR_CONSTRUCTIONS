@@ -47,7 +47,21 @@ const GRID_DARK =
 
 const TONES = {
   light: {
-    plate: 'bg-surface-warm',
+    /* `on-light` is load-bearing here, not decoration.
+
+       The light plate's text colours are the DARK theme's `--color-text-muted`
+       and `--color-text-primary` (#AAB6BF / #030A12). They are only correct on
+       a light plate because `.on-light` re-points those tokens to their dark
+       equivalents. That re-pointing used to be supplied by the surrounding
+       light section, so the plate was never self-sufficient — and when the
+       portfolio moved onto the navy ground, the caption silently inherited the
+       dark muted grey and rendered at roughly 2:1 on the ivory plate.
+
+       Declaring `on-light` on the plate itself makes it correct wherever it is
+       used: on a dark card, inside a light section, or nested in either. The
+       same reason the `dark` tone exists, and the reason `.on-dark` is applied
+       explicitly on dark panels elsewhere on the site. */
+    plate: 'bg-surface-warm on-light',
     grid: GRID_LIGHT,
     rule: 'border-brand-gold/35',
     glyph: 'text-brand-gold-muted',
@@ -56,7 +70,7 @@ const TONES = {
     badge: 'border-brand-gold/40 text-brand-gold-muted',
   },
   dark: {
-    plate: 'bg-brand-deep',
+    plate: 'bg-brand-deep on-dark',
     grid: GRID_DARK,
     rule: 'border-gold/30',
     glyph: 'text-gold',

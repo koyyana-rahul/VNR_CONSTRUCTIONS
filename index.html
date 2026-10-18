@@ -47,21 +47,26 @@
     <link rel="apple-touch-icon" href="/vnr-logo.png" />
 
     <!--
-      Hero photograph, preloaded.
+      Hero photograph: NOT preloaded here — it is injected per-route.
 
-      Hero.png is the LCP element and it is a 2.0 MB bitmap. Without this the
-      browser cannot discover it until the JS bundle has parsed, executed and
-      mounted the React tree, which puts a multi-second gap between first paint
-      and the image appearing. `preload` plus `fetchpriority="high"` on the <img>
-      starts the transfer during HTML parsing instead.
+      Hero.png is a 2.0 MB bitmap and is the LCP element on the homepage, so it
+      genuinely deserves a preload there. It is used by NOTHING else, though.
+      Declaring it in the static <head> meant every inner route — Projects,
+      Packages, the estimator, Quality — spent its preload slot on a 2 MB image
+      it never displayed, competing with the route's own JS chunk and CSS for
+      bandwidth. The browser warned about exactly this on all of them:
+      "preloaded ... but not used within a few seconds from the load event".
 
-      `as="image"` and an explicit `imagesrcset`/`imagesizes` are deliberately
+      So <Seo> adds the tag on the home route only (and removes it again on
+      the way out). The homepage keeps its LCP head start; every other page
+      stops paying for an image it does not have.
+
+      `as="image"` and explicit `imagesrcset`/`imagesizes` are deliberately
       absent: the file is served unsized out of /public, so there is only one
       representation and declaring variants would make the browser fetch more
       than it needs. See scripts/media-manifest.mjs for the recommendation to
       transcode it to WebP/AVIF once an encoder is available.
     -->
-    <link rel="preload" as="image" href="/images/Hero.png" fetchpriority="high" />
 
     <title>VNR Constructions | Home Construction & Premium Interiors</title>
     <meta

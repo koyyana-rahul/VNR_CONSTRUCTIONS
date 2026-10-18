@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Seo } from '../components/common/Seo.jsx';
-import { PageHero } from '../components/common/PageHero.jsx';
+import { PageIntro } from '../components/common/PageHero.jsx';
 import { Container } from '../components/common/Container.jsx';
 import { Section } from '../components/common/Section.jsx';
 import { SectionHeading, Button } from '../components/common/Button.jsx';
@@ -86,14 +86,32 @@ export function Projects() {
     <>
       <Seo path={ROUTES.projects} />
 
-      <PageHero
+      {/* <PageIntro>, not <PageHero>.
+
+          The breadcrumb trail and the ivory band it sat in are both gone: the
+          reference pages (Services, About, Contact) open with a navy heading
+          block and no path indicator, so keeping one here is what made this
+          page look like a different site. Its `pt-16 sm:pt-20 lg:pt-24` is the
+          reference pages' own spacing, so the section below starts at exactly
+          the same distance from the header as it does everywhere else — with no
+          leftover `mb-6` from the removed trail. */}
+      <PageIntro
         eyebrow="Portfolio"
         title="Projects, by category and stage."
         lead="Browse work by project type and completion status. Every record here is published once it has been verified with VNR."
-        breadcrumbs={[{ label: 'Home', to: ROUTES.home }, { label: 'Projects' }]}
       />
 
-      <Section tone="white">
+      {/* `navy2`, not `white`.
+
+         Home, Services, About and Contact put every content section on the navy
+         family (`navy` / `navy2`) and their cards use the dark `.glass-card`
+         treatment. This page was the only portfolio on the site sitting on an
+         ivory ground with ivory cards, which is exactly why it read as a
+         different website rather than an extension of the same one.
+
+         `navy2` (#071727) matches About / Services / Contact rather than the
+         deeper `navy`, so the page sits at the same depth as its siblings. */}
+      <Section tone="navy2">
         <Container size="page">
           <SectionHeading
             eyebrow="Browse"
@@ -140,13 +158,22 @@ export function Projects() {
                         same border, same radius, same height. It was a separate
                         hand-rolled shell, which meant the grid jumped the moment
                         the skeletons were replaced. */}
+                    {/* Skeleton blocks.
+
+                        `bg-white/5` rather than `bg-brand-mist`: brand-mist is
+                        #102A3D, which on the `navy2` (#071727) section this now
+                        sits on differs by only a few units — the loading state
+                        rendered as a solid block with no visible structure, so
+                        the grid appeared to load with nothing in it. A low-alpha
+                        white tint is the standard skeleton on a dark ground and
+                        stays visible at every surface depth. */}
                     <SurfaceCard pad="none" className="overflow-hidden">
-                      <div className="aspect-[16/10] w-full animate-pulse bg-brand-mist motion-reduce:animate-none" />
+                      <div className="aspect-[16/10] w-full animate-pulse bg-white/5 motion-reduce:animate-none" />
                       <div className="space-y-3 p-5">
-                        <div className="h-3 w-24 animate-pulse rounded bg-brand-mist motion-reduce:animate-none" />
-                        <div className="h-5 w-3/4 animate-pulse rounded bg-brand-mist motion-reduce:animate-none" />
-                        <div className="h-3 w-full animate-pulse rounded bg-brand-mist motion-reduce:animate-none" />
-                        <div className="h-3 w-5/6 animate-pulse rounded bg-brand-mist motion-reduce:animate-none" />
+                        <div className="h-3 w-24 animate-pulse rounded bg-white/5 motion-reduce:animate-none" />
+                        <div className="h-5 w-3/4 animate-pulse rounded bg-white/5 motion-reduce:animate-none" />
+                        <div className="h-3 w-full animate-pulse rounded bg-white/5 motion-reduce:animate-none" />
+                        <div className="h-3 w-5/6 animate-pulse rounded bg-white/5 motion-reduce:animate-none" />
                       </div>
                     </SurfaceCard>
                   </li>
@@ -164,7 +191,7 @@ export function Projects() {
           {error && (
             <div role="alert" className="mt-10">
               <SurfaceCard className="flex flex-col items-center px-6 py-14 text-center">
-                <h3 className="font-display text-h4 font-bold text-brand-black">
+                <h3 className="font-display text-h4 font-bold text-strong">
                   We could not load the portfolio.
                 </h3>
                 <p className="mt-2 max-w-sm text-fine text-text">

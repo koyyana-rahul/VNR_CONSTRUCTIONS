@@ -29,15 +29,50 @@ export function ProjectCard({ project }) {
   const category = getCategoryLabel(project.category);
   const cover = project.images?.[0];
 
+  /* `flex flex-col` on the card below is load-bearing, not tidiness.
+
+     The body carries `flex-1` on the summary paragraph so it absorbs the
+     leftover height and pushes "View project" to the bottom edge of the card.
+     That does nothing unless the CARD ITSELF is a flex column — as a plain
+     block, `flex-1` was inert and every card's CTA sat directly under its own
+     summary. Grid rows stretch cards to a common height, so the cards looked
+     equal while their CTAs floated at different heights whenever summaries
+     differed in length.
+
+     With `flex flex-col` the row's cards stay equal height AND their CTAs land
+     on one shared baseline. `h-full` is retained because the card is also
+     rendered outside a grid, by the related-projects rails.
+
+     No `tone` is passed, so the card takes SurfaceCard's `glass` default — the
+     same translucent navy panel with a gold-subtle border that the Home and
+     Services cards use. It was an ivory card on an ivory page. */
+  /* `relative` ON THE CARD ROOT IS LOAD-BEARING — a real, user-facing bug.
+
+     The stretched-link `<span className="absolute inset-0">` sits on the title
+     link near the bottom of the card. An absolutely positioned element resolves
+     against its nearest POSITIONED ancestor, and the chain above that span is
+     entirely static: the body div, this card, the `<li>`, the grid. So with no
+     `relative` here the span escaped the card and anchored to some distant
+     ancestor, painting a full-width invisible overlay across the page.
+
+     Measured with `elementFromPoint` at the centre of the "Independent Home"
+     filter tab: the topmost element was `SPAN.absolute inset-0`, not the button.
+     Every click on the filter row landed on that overlay, which does nothing —
+     so the portfolio filters could not be operated with a mouse at all. The
+     buttons still looked correct and the tablist still responded to arrow keys,
+     which is why it survived visual review.
+
+     `relative` here scopes the span to its own card, which is what the older
+     comment on this component always claimed it did.
+
+     Kept on the media wrapper below as well: the status badges are positioned
+     against it, and removing it would move them. */
   return (
     <SurfaceCard
       pad="none"
       interactive
-      className="group h-full overflow-hidden"
+      className="group relative flex h-full flex-col overflow-hidden"
     >
-      {/* `relative` is load-bearing: the stretched `<span>` below positions against
-          this card, so the whole surface is the tap target while the link text
-          stays a single 23px <a>. It was on the old <article> root. */}
       <div className="relative">
         {cover ? (
           <SmartImage
@@ -56,10 +91,25 @@ export function ProjectCard({ project }) {
           />
         )}
 
-        {/* Status pill, top-left over the image. */}
+        {/* Status pill, top-left over the media box.
+
+            The badge tone follows whatever actually fills that box. A real
+            photograph is dark, so the normal dark-surface pill is correct. With
+            no photograph the box holds the ivory `PhotoPending` plate, and the
+            dark pill measured at roughly 1.2:1 against it — effectively
+            invisible — so both badges switch to the `plate` tone.
+
+            `cover` is the single source of truth for which of the two it is. */}
         <div className="absolute left-3 top-3 flex flex-wrap gap-2">
-          <StatusBadge label={status.label} tone={status.tone === 'gold' ? 'gold' : 'neutral'} />
-          {!project.verified && <StatusBadge label="Illustrative" tone="neutral" />}
+          <StatusBadge
+            label={status.label}
+            tone={cover
+              ? (status.tone === 'gold' ? 'gold' : 'neutral')
+              : 'plate'}
+          />
+          {!project.verified && (
+            <StatusBadge label="Illustrative" tone={cover ? 'neutral' : 'plate'} />
+          )}
         </div>
       </div>
 
@@ -68,7 +118,7 @@ export function ProjectCard({ project }) {
           {category}
         </p>
 
-        <h3 className="mt-2.5 font-display text-h4 font-bold text-brand-black">
+        <h3 className="mt-2.5 font-display text-h4 font-bold text-strong">
           <Link
             to={`/projects/${project.slug}`}
             className="rounded-sm transition-colors duration-200 hover:text-brand-gold-muted"

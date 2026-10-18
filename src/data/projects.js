@@ -378,18 +378,57 @@ export const getCategoryLabel = (id) =>
 export const getStatusMeta = (id) =>
   PROJECT_STATUSES.find((s) => s.id === id) ?? { id, label: id, tone: 'neutral' };
 
-/** Projects in the same category, excluding the current one. */
+/**
+ * Projects in the same category, excluding the current one.
+ *
+ * DEDUPLICATION IS LOAD-BEARING HERE
+ * -----------------------------------
+ * The explicit list and the same-category list are built independently and then
+ * concatenated, so the same record can arrive twice: once because it is named
+ * in `relatedIds` and again because it happens to be the only other project in
+ * the same category.
+ *
+ * That is not hypothetical — two of the eight records hit it:
+ *
+ *   p-007  relatedIds p-005, p-001   +  only other independent-home  ->  p-001 x2
+ *   p-008  relatedIds p-006, p-004   +  only other commercial       ->  p-004 x2
+ *
+ * React renders the related-projects rail with `key={project.id}`, so the
+ * duplicate produced
+ * "Encountered two children with the same key, `p-001`" and left the consumer
+ * free to render the same project twice — here it silently cost a card, so the
+ * rail showed two related projects instead of three.
+ *
+ * WHY THE DEDUPE HAPPENS BEFORE THE SLICE
+ * Deduplicating after `slice` would be wrong: a repeat would still have consumed
+ * one of the `limit` slots, so the rail would render short. Filtering first
+ * guarantees `limit` DISTINCT projects whenever enough exist.
+ */
 export function getRelatedProjects(project, limit = 3) {
   if (!project) return [];
-  const explicit = (project.relatedIds ?? [])
-    .map(getProjectById)
-    .filter((p) => p && p.id !== project.id);
-  if (explicit.length >= limit) return explicit.slice(0, limit);
 
-  const sameCategory = projects.filter(
-    (p) => p.id !== project.id && p.category === project.category,
-  );
-  return [...explicit, ...sameCategory].slice(0, limit);
+  /* An ORDERED list plus a Set for O(1) membership.
+     A Set alone would not do: it preserves insertion order but has no index
+     access, and a plain array alone would make the duplicate check O(n^2). The
+     order matters because `relatedIds` is an explicit editorial choice and must
+     stay in front — the same-category entries only fill what is left over. */
+  const ordered = [];
+  const seen = new Set();
+
+  const add = (candidate) => {
+    if (!candidate) return;
+    if (candidate.id === project.id) return;
+    if (seen.has(candidate.id)) return;
+    seen.add(candidate.id);
+    ordered.push(candidate);
+  };
+
+  (project.relatedIds ?? []).forEach((id) => add(getProjectById(id)));
+  projects.forEach((p) => {
+    if (p.category === project.category) add(p);
+  });
+
+  return ordered.slice(0, limit);
 }
 
 /**

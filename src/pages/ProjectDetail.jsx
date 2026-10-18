@@ -91,10 +91,10 @@ export function ProjectDetail() {
     return (
       <>
         <Seo path={ROUTES.projects} noIndex />
-        <Section tone="mist" spacing="loose">
+        <Section tone="navy2" spacing="loose">
           <Container size="page">
             <div className="mx-auto max-w-xl text-center">
-              <h1 className="font-display text-h1 font-extrabold text-brand-black">
+              <h1 className="font-display text-h1 font-extrabold text-strong">
                 Project not found
               </h1>
               <p className="mt-4 text-lead text-text">
@@ -138,29 +138,20 @@ export function ProjectDetail() {
         }}
       />
 
-      {/* ---- Breadcrumb + title band ---- */}
-      <Section tone="mist" spacing="tight" className="border-b border-line">
-        <Container size="page">
-          <nav aria-label="Breadcrumb" className="mb-6">
-            <ol className="flex flex-wrap items-center gap-1.5 text-fine text-text-muted">
-              <li>
-                <Link to={ROUTES.home} className="inline-flex min-h-11 items-center rounded-sm hover:text-brand-gold-muted">
-                  Home
-                </Link>
-              </li>
-              <li aria-hidden="true" className="text-line-strong">/</li>
-              <li>
-                <Link to={ROUTES.projects} className="inline-flex min-h-11 items-center rounded-sm hover:text-brand-gold-muted">
-                  Projects
-                </Link>
-              </li>
-              <li aria-hidden="true" className="text-line-strong">/</li>
-              <li aria-current="page" className="text-text">
-                {project.title}
-              </li>
-            </ol>
-          </nav>
+      {/* ---- Title band ----
+           The breadcrumb trail is gone. It was a hand-rolled <nav> on this page
+           rather than the shared <PageHero>, so it is removed here directly
+           instead of through that component.
 
+           The `mb-6` it reserved went with it — the heading row below is the
+           first thing in the band and the section keeps its own `py-12
+           sm:py-16 lg:py-20`, so nothing is left hanging and no compensating
+           negative margin was needed.
+
+           Returning to the portfolio is still one click away: the "All projects"
+           link sits in this same band, directly under the heading. */}
+      <Section tone="navy" spacing="tight" className="border-b border-line">
+        <Container size="page">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-3xl">
               <div className="flex flex-wrap items-center gap-2">
@@ -171,7 +162,7 @@ export function ProjectDetail() {
                 {!project.verified && <StatusBadge label="Illustrative record" tone="neutral" />}
               </div>
 
-              <h1 className="mt-4 font-display text-h1 font-extrabold tracking-[-0.025em] text-brand-black text-balance">
+              <h1 className="mt-4 font-display text-h1 font-extrabold tracking-[-0.025em] text-strong text-balance">
                 {project.title}
               </h1>
 
@@ -188,26 +179,38 @@ export function ProjectDetail() {
               </div>
             </div>
 
-            <Button to={ROUTES.contact} variant="goldGradient" size="md" className="shrink-0">
-              Discuss a similar project
-            </Button>
+            {/* This is the replacement for the removed breadcrumb's "Projects" link: one
+            click back to the portfolio, in the same band, without a path
+            indicator duplicating the page title. */}
+            <div className="flex shrink-0 flex-wrap items-center gap-3">
+              <Link
+                to={ROUTES.projects}
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-sm border border-line px-4 font-display text-sm font-semibold text-text transition-colors hover:border-gold-medium hover:text-gold-light"
+              >
+                <ArrowLeft className="size-4" strokeWidth={2} aria-hidden="true" />
+                All projects
+              </Link>
+              <Button to={ROUTES.contact} variant="goldGradient" size="md">
+                Discuss a similar project
+              </Button>
+            </div>
           </div>
         </Container>
       </Section>
 
       {/* ---- Gallery ---- */}
-      <Section tone="white" spacing="tight">
+      <Section tone="navy" spacing="tight">
         <Container size="page">
           <Gallery images={project.images} title={project.title} />
         </Container>
       </Section>
 
       {/* ---- Summary + specs ---- */}
-      <Section tone="white">
+      <Section tone="navy2">
         <Container size="page">
           <div className="grid gap-10 lg:grid-cols-12 lg:gap-14 xl:gap-20">
             <Reveal className="lg:col-span-7">
-              <h2 className="font-display text-h2 font-bold text-brand-black">Overview</h2>
+              <h2 className="font-display text-h2 font-bold text-strong">Overview</h2>
               <div className="mt-5 flex flex-col gap-4 text-lead text-text">
                 {project.description.map((paragraph) => (
                   <p key={paragraph}>{paragraph}</p>
@@ -223,8 +226,13 @@ export function ProjectDetail() {
             </Reveal>
 
             <Reveal delay={80} className="lg:col-span-5">
+              {/* The spec panel is the same glass treatment as SurfaceCard's
+                  default tone, spelled out because this is a bare <div> rather
+                  than a SurfaceCard. `bg-surface-warm` (#FBF9F3) was an ivory
+                  panel, which on the navy section it now sits in rendered as a
+                  bright white block. */}
               {specs.length > 0 && (
-                <div className="rounded-sm border border-line bg-surface-warm p-6">
+                <div className="rounded-sm border border-gold-subtle bg-brand-mist/70 p-6 shadow-card">
                   <h2 className="font-display text-label font-bold uppercase tracking-[0.16em] text-brand-gold-muted">
                     Specifications
                   </h2>
@@ -232,7 +240,7 @@ export function ProjectDetail() {
                     {specs.map((spec) => (
                       <div key={spec.label} className="flex items-baseline justify-between gap-4 py-3">
                         <dt className="text-fine text-text-muted">{spec.label}</dt>
-                        <dd className="text-right font-display text-sm font-semibold text-brand-black">
+                        <dd className="text-right font-display text-sm font-semibold text-strong">
                           {spec.value}
                         </dd>
                       </div>
@@ -256,10 +264,10 @@ export function ProjectDetail() {
 
       {/* ---- Related ---- */}
       {related.length > 0 && (
-        <Section tone="mist">
+        <Section tone="navy">
           <Container size="page">
             <Reveal>
-              <h2 className="font-display text-h2 font-bold text-brand-black">
+              <h2 className="font-display text-h2 font-bold text-strong">
                 Related projects
               </h2>
             </Reveal>

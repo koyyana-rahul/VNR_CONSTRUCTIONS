@@ -19,6 +19,7 @@ export function Section({
   spacing = 'default',
   id,
   className,
+  style,
   children,
   ...rest
 }) {
@@ -33,6 +34,31 @@ export function Section({
     mist: 'bg-ivory text-navy on-light',
   };
 
+  /**
+   * The section's own surface colour, published as a custom property.
+   *
+   * Anything that has to BLEND INTO the section rather than sit on it — an edge
+   * fade mask, a gradient that should be invisible where it meets the page —
+   * cannot use a hard-coded literal, because the same component is used on
+   * navy, ivory and white grounds and a literal is only ever right on one of
+   * them. `Section` already knows the answer, so it publishes it and the child
+   * reads it.
+   *
+   * This replaced a `brand-mist` (#102A3D) fade on the Projects filter tabs,
+   * which painted a dark navy gradient over an ivory page at both ends of the
+   * scroll strip.
+   */
+  const surfaces = {
+    navy: 'var(--color-navy)',
+    navy2: 'var(--color-navy-2)',
+    navy3: 'var(--color-navy-3)',
+    blackBlue: 'var(--color-black-blue)',
+    navyGradient: 'var(--color-navy)',
+    ivory: 'var(--color-ivory)',
+    white: 'var(--color-white)',
+    mist: 'var(--color-ivory)',
+  };
+
   const spacings = {
     none: '',
     tight: 'py-12 sm:py-16 lg:py-20',
@@ -41,7 +67,17 @@ export function Section({
   };
 
   return (
-    <Tag id={id} className={cn(tones[tone], spacings[spacing], className)} {...rest}>
+    <Tag
+      id={id}
+      className={cn(tones[tone], spacings[spacing], className)}
+      /* `style` is destructured out of `rest` rather than merged here, because
+         `{...rest}` lands AFTER `style` — spreading it back in would overwrite
+         the token with the caller's object and silently drop it. Merging in this
+         position keeps a caller-supplied style working alongside the surface
+         token instead of fighting it. */
+      style={{ '--section-surface': surfaces[tone], ...style }}
+      {...rest}
+    >
       {children}
     </Tag>
   );

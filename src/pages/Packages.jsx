@@ -1,6 +1,6 @@
 import { Seo } from '../components/common/Seo.jsx';
 import { Link } from 'react-router-dom';
-import { PageHero } from '../components/common/PageHero.jsx';
+import { PageIntro } from '../components/common/PageHero.jsx';
 import { Container } from '../components/common/Container.jsx';
 import { Section } from '../components/common/Section.jsx';
 import { SectionHeading, Button } from '../components/common/Button.jsx';
@@ -29,14 +29,14 @@ export function Packages() {
     <>
       <Seo path={ROUTES.packages} />
 
-      <PageHero
+      {/* <PageIntro> — navy opening, no breadcrumb. See Projects.jsx for why. */}
+      <PageIntro
         eyebrow="Scope options"
         title="Decide how much of the build you want to hand over."
         lead="Before anyone can quote a price, you have to decide what you actually want VNR to take on. Compare the scopes below, then use the estimator to see what each might mean in practice."
-        breadcrumbs={[{ label: 'Home', to: ROUTES.home }, { label: 'Scope Options' }]}
       />
 
-      <Section tone="white">
+      <Section tone="navy2">
         <Container size="page">
           {!officialPackagesAvailable && (
             <DataNotice tone="info" title="Why there are no prices here" className="mb-10">
@@ -79,7 +79,7 @@ export function Packages() {
                     />
                   </div>
 
-                  <h3 className="mt-4 text-balance font-display text-h3 font-bold text-brand-black">
+                  <h3 className="mt-4 text-balance font-display text-h3 font-bold text-strong">
                     {option.title}
                   </h3>
                   <p className="mt-1.5 text-fine font-semibold text-brand-gold-muted">
@@ -101,7 +101,9 @@ export function Packages() {
       </Section>
 
       {/* ---- Comparison tool ---- */}
-      <Section tone="mist">
+      {/* The deeper `navy` separates two adjacent raised bands, exactly as the
+          Home page alternates `navy` and `navyGradient`. */}
+      <Section tone="navy">
         <Container size="page">
           <Reveal>
             <SectionHeading
@@ -128,7 +130,7 @@ export function Packages() {
       </Section>
 
       {/* ---- Services that change the picture ---- */}
-      <Section tone="white">
+      <Section tone="navy2">
         <Container size="page">
           <div className="grid gap-10 lg:grid-cols-12 lg:gap-14">
             <Reveal className="lg:col-span-5">
@@ -151,15 +153,16 @@ export function Packages() {
                   .map((service) => (
                     <li key={service.id}>
                       {/* `interactive` for the shared hover — these were the
-                          ninth hand-written card treatment. */}
+                          ninth hand-written card treatment. The default `glass`
+                          tone is what puts them on the same card as the scope
+                          cards above and the Services page's own cards. */}
                       <SurfaceCard
                         as={Link}
                         to={`${ROUTES.services}/${service.slug}`}
-                        tone="warm"
                         interactive
                         className="group block"
                       >
-                        <span className="block font-display text-h4 font-bold text-brand-black transition-colors group-hover:text-brand-gold-muted">
+                        <span className="block font-display text-h4 font-bold text-strong transition-colors group-hover:text-brand-gold-light">
                           {service.title}
                         </span>
                         <span className="mt-1 block text-fine text-text">

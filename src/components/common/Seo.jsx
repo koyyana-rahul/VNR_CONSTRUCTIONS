@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { company, organizationSchema } from '../../config/company.js';
-import { PAGE_SEO, site } from '../../config/site.js';
+import { PAGE_SEO, site, ROUTES } from '../../config/site.js';
 
 /**
  * Per-route document metadata.
@@ -43,6 +43,14 @@ export function Seo({
     setMeta('name', 'twitter:image', ogImage);
 
     setMeta('name', 'robots', noIndex ? 'noindex, nofollow' : 'index, follow');
+
+    // Hero photograph preload — HOME ROUTE ONLY.
+    //
+    // Hero.png is a 2.0 MB bitmap and is the LCP element on the homepage, so it
+    // deserves a preload there. No other route renders it, and a static tag in
+    // index.html spent every inner page's preload slot on 2 MB it never showed,
+    // stealing bandwidth from the route's own JS chunk and CSS.
+    setHeroPreload(path === ROUTES.home);
 
     // Structured data — organisation by default, overridable per route.
     const id = 'vnr-structured-data';
@@ -88,6 +96,38 @@ function setLink(rel, href) {
     document.head.appendChild(el);
   }
   el.setAttribute('href', href);
+}
+
+const HERO_PRELOAD_ID = 'vnr-hero-preload';
+
+/**
+ * Adds or removes the hero-image preload, depending on the route.
+ *
+ * The effect must be IDEMPOTENT and must clean up after itself, because these
+ * pages are lazily loaded and a visitor can move between them freely:
+ *   - called with true  -> create the tag if it is not already there
+ *   - called with false -> remove it, whether this render or a previous one
+ *     put it there
+ *
+ * Re-adding an existing tag would stack duplicate <link> elements in <head> on
+ * every home-page revisit, so the lookup is by id first.
+ */
+function setHeroPreload(shouldPreload) {
+  const existing = document.getElementById(HERO_PRELOAD_ID);
+
+  if (!shouldPreload) {
+    existing?.remove();
+    return;
+  }
+  if (existing) return;
+
+  const link = document.createElement('link');
+  link.id = HERO_PRELOAD_ID;
+  link.rel = 'preload';
+  link.as = 'image';
+  link.href = '/images/Hero.png';
+  link.setAttribute('fetchpriority', 'high');
+  document.head.appendChild(link);
 }
 
 export default Seo;

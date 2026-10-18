@@ -24,24 +24,37 @@ import { cn } from '../../utils/cn.js';
  *
  * This component is that decision, made once.
  *
- * `tone` exists because the two ivories were never a mistake — they are the
- * page ground and the raised surface on it, and both are in the palette:
+ * TONES
+ * ------
+ * `glass` is the dark-surface treatment and it is the one that matters here.
  *
- *     ivory  #F8F7F2  the card itself, used on a `white` or `mist` section
- *     warm   #FBF9F3  a nested panel, used when a card sits on a card
- *     navy   a dark panel, e.g. the estimator's result header
+ * The reference pages — Home, Services, About, Contact — are built entirely on
+ * the navy family, and the card they all use is `.glass-card`: a translucent
+ * navy panel with a restrained gold-subtle border. Projects, Packages, the
+ * estimator and Quality were the only pages on the site rendering their cards
+ * as light ivory, which is what made them read as a bolted-on set rather than
+ * part of the same website.
  *
- * `pad` is `md` everywhere by default. The `lg` step exists for exactly two
- * callers — the estimator's three input fieldsets, which genuinely have more
- * controls inside them and have always used the larger padding — so it is a
- * named option rather than each page re-deciding.
+ * `glass` reproduces that reference treatment from the same tokens, so those
+ * four pages no longer need their own card styling:
  *
- * `interactive` is a single restrained hover: a 3px lift and a gold border,
- * matching the homepage service cards. It is disabled under reduced motion.
+ *     border  var(--color-gold-subtle)   <- the reference .glass-card border
+ *     bg      brand-mist at 70%          <- ~rgb(13 32 48 / 82%)
+ *     shadow  --shadow-card
+ *
+ * The reference `.glass-card` also sets `backdrop-filter: blur(10px)`. It is
+ * deliberately NOT reproduced here: that blur exists to soften the hero
+ * photograph showing through a card that sits ON the image. A card on a solid
+ * `navy2` section has nothing behind it to blur, so it would cost a compositor
+ * layer per card and change nothing on screen. The Home and Services cards keep
+ * their blur, because they do have a photograph behind them.
+ *
+ * `ivory` / `warm` are retained for the light surfaces that genuinely remain:
+ * the shared `PageHero` band and any page that is intentionally paper-toned.
  */
 export function SurfaceCard({
   as: Tag = 'div',
-  tone = 'ivory',
+  tone = 'glass',
   pad = 'md',
   interactive = false,
   className,
@@ -49,9 +62,10 @@ export function SurfaceCard({
   ...rest
 }) {
   const tones = {
-    ivory: 'bg-brand-white',
-    warm: 'bg-surface-warm',
-    navy: 'bg-brand-deep',
+    ivory: 'border-line bg-brand-white',
+    warm: 'border-line bg-surface-warm',
+    glass: 'border-gold-subtle bg-brand-mist/70 shadow-card',
+    navy: 'border-line bg-brand-deep',
   };
 
   const pads = {
@@ -63,7 +77,7 @@ export function SurfaceCard({
   return (
     <Tag
       className={cn(
-        'rounded-sm border border-line',
+        'rounded-sm border',
         tones[tone],
         pads[pad],
         interactive &&
@@ -81,14 +95,16 @@ export function SurfaceCard({
  * A definition-list pair inside a SurfaceCard — "Best for", "Programme",
  * or any label/value row.
  *
- * Exists because the Packages cards hand-rolled the same `<div><dt><dd>`
- * triple with its own margins, and the estimator's breakdown needed a different
- * variant of the same idea. One component, two densities.
+ * `text-strong` rather than a literal: `text-brand-black` is the near-black
+ * NAVY (#030A12), which is correct on an ivory card and completely invisible on
+ * the dark `glass` cards. `text-strong` resolves through `--color-text-strong`,
+ * which `.on-light` re-points for light surfaces and which stays ivory on dark,
+ * so one string is correct on either ground.
  */
 export function CardMeta({ label, children, className }) {
   return (
     <div className={className}>
-      <dt className="font-display text-[0.8125rem] font-bold text-brand-black">{label}</dt>
+      <dt className="font-display text-[0.8125rem] font-bold text-strong">{label}</dt>
       <dd className="mt-1 text-fine leading-relaxed text-text">{children}</dd>
     </div>
   );

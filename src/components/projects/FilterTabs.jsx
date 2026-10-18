@@ -64,9 +64,12 @@ export function FilterTabs({
         // the whole document at 320/375px.
         '-mx-5 max-w-[100vw] overflow-x-clip px-5 sm:mx-0 sm:px-0',
         // Fade masks hint at more options; they are decorative and sit outside
-        // the scroll area's padding box.
-        'before:pointer-events-none before:absolute before:inset-y-0 before:left-0 before:z-10 before:w-8 before:bg-gradient-to-r before:from-brand-mist before:to-transparent sm:before:hidden',
-        'after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:z-10 after:w-8 after:bg-gradient-to-l after:from-brand-mist after:to-transparent sm:after:hidden',
+        // the scroll area's padding box. They read `--section-surface`, which
+        // <Section> publishes, so the fade is invisible against whatever ground
+        // the tabs are on — navy, ivory or white — instead of painting a dark
+        // navy gradient across an ivory page.
+        'before:pointer-events-none before:absolute before:inset-y-0 before:left-0 before:z-10 before:w-8 before:bg-gradient-to-r before:from-[var(--section-surface,var(--color-ivory))] before:to-transparent sm:before:hidden',
+        'after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:z-10 after:w-8 after:bg-gradient-to-l after:from-[var(--section-surface,var(--color-ivory))] after:to-transparent sm:after:hidden',
         className,
       )}
     >
@@ -109,9 +112,14 @@ export function FilterTabs({
               {option.label}
               <span
                 aria-hidden="true"
+                /* `vnr-tab-count` — a named rule rather than a literal, because a
+                   count chip has to work on BOTH grounds. `bg-white/10` is
+                   invisible against a navy section and `bg-black/8` is invisible
+                   against an ivory one, so the colour is declared once per
+                   surface in index.css and this element just opts in. */
                 className={cn(
-                  'rounded-full px-1.5 py-0.5 text-[0.6875rem] font-bold tabular-nums',
-                  isActive ? 'bg-gold/20 text-brand-gold-light' : 'bg-brand-mist text-text-muted',
+                  'vnr-tab-count rounded-full px-1.5 py-0.5 text-[0.6875rem] font-bold tabular-nums',
+                  isActive ? 'bg-gold/20 text-brand-gold-light' : 'text-text',
                 )}
               >
                 {count}

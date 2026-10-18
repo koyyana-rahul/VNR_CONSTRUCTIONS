@@ -67,7 +67,7 @@ export function ScopeComparison() {
             type="button"
             onClick={swap}
             aria-label="Swap the two options"
-            className="grid size-12 place-items-center rounded-full border border-line bg-brand-white text-brand-black transition-colors hover:border-brand-gold hover:text-brand-gold-muted"
+            className="grid size-12 place-items-center rounded-full border border-line bg-brand-mist/70 text-strong transition-colors hover:border-brand-gold hover:text-brand-gold-muted"
           >
             <ArrowLeftRight className="size-4.5" strokeWidth={1.75} aria-hidden="true" />
           </button>
@@ -77,7 +77,7 @@ export function ScopeComparison() {
           <button
             type="button"
             onClick={swap}
-            className="inline-flex min-h-11 items-center gap-2 rounded-sm border border-line bg-brand-white px-4 font-display text-sm font-semibold text-text"
+            className="inline-flex min-h-11 items-center gap-2 rounded-sm border border-line bg-brand-mist/70 px-4 font-display text-sm font-semibold text-text"
           >
             <ArrowLeftRight className="size-4" aria-hidden="true" />
             Swap options
@@ -100,11 +100,11 @@ export function ScopeComparison() {
             key={option.id}
             className={cn(
               'rounded-sm border p-5',
-              index === 0 ? 'border-line bg-surface-warm' : 'border-brand-gold/45 bg-brand-gold/6',
+              index === 0 ? 'border-line bg-brand-mist/70' : 'border-brand-gold/45 bg-brand-gold/6',
             )}
           >
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h3 className="font-display text-h4 font-bold text-brand-black">
+              <h3 className="font-display text-h4 font-bold text-strong">
                 {option.title}
               </h3>
               <span className="font-display text-label font-semibold tracking-[0.12em] text-brand-gold-muted">
@@ -116,17 +116,17 @@ export function ScopeComparison() {
 
             <dl className="mt-4 space-y-2 border-t border-line pt-4 text-fine">
               <div>
-                <dt className="font-semibold text-brand-black">Best for</dt>
+                <dt className="font-semibold text-strong">Best for</dt>
                 <dd className="text-text">{option.bestFor}</dd>
               </div>
               <div>
-                <dt className="font-semibold text-brand-black">Programme</dt>
+                <dt className="font-semibold text-strong">Programme</dt>
                 <dd className="text-text">{option.durationNote}</dd>
               </div>
             </dl>
 
             <div className="mt-4 border-t border-line pt-4">
-              <p className="font-semibold text-brand-black">Trade-offs</p>
+              <p className="font-semibold text-strong">Trade-offs</p>
               <ul className="mt-1.5 space-y-1.5">
                 {option.tradeoffs.map((item) => (
                   <li key={item} className="flex items-start gap-2 text-text">
@@ -141,8 +141,8 @@ export function ScopeComparison() {
       </Reveal>
 
       <p aria-live="polite" className="mt-6 text-fine text-text-muted">
-        Comparing <strong className="text-brand-black">{first.title}</strong> with{' '}
-        <strong className="text-brand-black">{second.title}</strong> —{' '}
+        Comparing <strong className="text-strong">{first.title}</strong> with{' '}
+        <strong className="text-strong">{second.title}</strong> —{' '}
         {differingCount === 0
           ? 'the two cover an identical scope.'
           : `${differingCount} of ${rows.length} capabilities differ.`}
@@ -155,7 +155,13 @@ export function ScopeComparison() {
             <caption className="sr-only">
               Capability comparison between {first.title} and {second.title}
             </caption>
-            <thead className="sticky top-16 z-10 bg-brand-deep">
+            {/* `bg-brand-mist`, not `bg-brand-deep`. This header is STICKY, so it has to be
+                fully opaque — a translucent or page-coloured head lets the rows
+                scroll through it. It was #02070D on an ivory table; on the navy
+                ground that is a near-invisible strip. brand-mist (#102A3D) is
+                the same raised-panel colour the cards use, so the header reads
+                as the table's own header rather than a foreign band. */}
+            <thead className="sticky top-16 z-10 bg-brand-mist">
               <tr>
                 <th scope="col" className="w-[38%] px-5 py-4 text-left font-display text-label font-bold uppercase tracking-[0.14em] text-brand-gold-light">
                   Capability
@@ -173,11 +179,11 @@ export function ScopeComparison() {
                 <tr
                   key={row.id}
                   className={cn(
-                    row.differs ? 'bg-brand-gold/6' : 'bg-brand-white',
+                    row.differs ? 'bg-brand-gold/6' : 'bg-brand-mist/70',
                   )}
                 >
                   <th scope="row" className="px-5 py-4 align-top font-normal">
-                    <span className="block font-display text-sm font-semibold text-brand-black">
+                    <span className="block font-display text-sm font-semibold text-strong">
                       {row.label}
                     </span>
                     <span className="mt-0.5 block text-fine text-text-muted">{row.hint}</span>
@@ -207,11 +213,11 @@ export function ScopeComparison() {
             key={row.id}
             className={cn(
               'rounded-sm border p-4',
-              row.differs ? 'border-brand-gold/50 bg-brand-gold/6' : 'border-line bg-brand-white',
+              row.differs ? 'border-brand-gold/50 bg-brand-gold/6' : 'border-line bg-brand-mist/70',
             )}
           >
             <div className="flex flex-wrap items-start justify-between gap-2">
-              <h3 className="font-display text-sm font-bold text-brand-black">{row.label}</h3>
+              <h3 className="font-display text-sm font-bold text-strong">{row.label}</h3>
               {row.differs && (
                 <span className="shrink-0 rounded-full border border-brand-gold/50 px-2 py-0.5 font-display text-[0.625rem] font-bold uppercase tracking-[0.1em] text-brand-gold-muted">
                   Differs
@@ -266,7 +272,7 @@ function OptionPicker({ label, value, onChange, disabledOptions, tone }) {
                 'flex min-h-14 cursor-pointer items-center gap-3 rounded-sm border px-4 py-3 transition-colors',
                 isActive
                   ? 'border-brand-gold bg-brand-gold/8'
-                  : 'border-line bg-brand-white hover:border-brand-gold/45',
+                  : 'border-line bg-brand-mist/70 hover:border-brand-gold/45',
                 isDisabled && 'cursor-not-allowed opacity-45 hover:border-line',
               )}
             >
@@ -281,7 +287,7 @@ function OptionPicker({ label, value, onChange, disabledOptions, tone }) {
                 className="size-5 shrink-0 accent-brand-gold"
               />
               <span className="min-w-0">
-                <span className="block font-display text-sm font-bold text-brand-black">
+                <span className="block font-display text-sm font-bold text-strong">
                   {option.title}
                 </span>
                 <span className="mt-0.5 block text-fine text-text-muted">
@@ -301,7 +307,7 @@ function Capability({ value, name, compact = false }) {
   return value ? (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 font-medium text-brand-black',
+        'inline-flex items-center gap-1.5 font-medium text-strong',
         compact ? 'text-fine' : 'text-sm',
       )}
     >
