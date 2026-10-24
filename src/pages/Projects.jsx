@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Camera } from 'lucide-react';
 import { Seo } from '../components/common/Seo.jsx';
 import { PageIntro } from '../components/common/PageHero.jsx';
 import { Container } from '../components/common/Container.jsx';
@@ -11,10 +12,12 @@ import { FilterTabs } from '../components/projects/FilterTabs.jsx';
 import { EmptyState } from '../components/common/EmptyState.jsx';
 import { CtaBanner } from '../components/home/CtaBanner.jsx';
 import { ROUTES } from '../config/site.js';
+import { company } from '../config/company.js';
 import {
   fetchProjects,
   PROJECT_CATEGORIES,
   hasPlaceholderProjects,
+  hasVerifiedProjects,
 } from '../data/projects.js';
 
 const ALL = 'all';
@@ -52,7 +55,15 @@ export function Projects() {
     fetchProjects({ signal: controller.signal })
       .then((data) => {
         if (controller.signal.aborted) return;
-        setProjects(data);
+        /* ONLY VERIFIED RECORDS REACH THE PUBLIC GRID.
+
+           The fetch still returns every record — the test suite exercises the
+           cards, filters and detail pages against them — but a portfolio that
+           publishes "Sample Entry" projects underplays a new business as much as
+           an inflated one overstates it. `verifiedProjects` in data/projects.js
+           is the single switch: drop a real project in with `verified: true`
+           and it appears here with no change to this file. */
+        setProjects(data.filter((p) => p.verified));
         setError(null);
       })
       .catch((err) => {
@@ -84,7 +95,11 @@ export function Projects() {
 
   return (
     <>
-      <Seo path={ROUTES.projects} />
+      <Seo
+          path={ROUTES.projects}
+          title={`Completed Projects — ${company.name}`}
+          description={`Completed construction and interiors projects by ${company.name} in ${company.serviceAreas.list.join(' and ')}. Only verified work is published, with site photography.`}
+        />
 
       {/* <PageIntro>, not <PageHero>.
 
@@ -97,8 +112,8 @@ export function Projects() {
           leftover `mb-6` from the removed trail. */}
       <PageIntro
         eyebrow="Portfolio"
-        title="Projects, by category and stage."
-        lead="Browse work by project type and completion status. Every record here is published once it has been verified with VNR."
+        title="Our completed work."
+        lead="Every project published here has been built by us and verified, with its own site photography. We would rather show you nothing than show you work we have not done."
       />
 
       {/* `navy2`, not `white`.
@@ -120,23 +135,34 @@ export function Projects() {
             className="sr-only"
           />
 
-          {hasPlaceholderProjects && (
-            <DataNotice tone="warning" title="Illustrative portfolio" className="mb-8">
-              These records are development placeholders that demonstrate the
-              filtering, gallery and detail-page system. They are not real
-              completed VNR projects and should not be relied upon. Real projects
-              appear here once verified.
+          {/* Both of these are conditional on there being something real to browse.
+
+             With no verified records the page renders the "portfolio is being
+             compiled" panel instead, and a filter bar whose every count is 0
+             would be a row of dead controls above an empty result — the kind of
+             decoration the brief asks to be removed.
+
+             The warning notice is retained for the case where SOME records are
+             verified and others are still pending, so a partially-built portfolio
+             still discloses it. */}
+          {hasPlaceholderProjects && hasVerifiedProjects && (
+            <DataNotice tone="warning" title="Portfolio in progress" className="mb-8">
+              Some categories are still being compiled. Every project published
+              here has been completed and verified with VNR; records appear once
+              their photography and details are confirmed.
             </DataNotice>
           )}
 
-          <FilterTabs
-            options={tabOptions}
-            activeId={activeCategory}
-            onChange={setActiveCategory}
-            counts={counts}
-            panelId="projects-results"
-            label="Filter projects by category"
-          />
+          {hasVerifiedProjects && (
+            <FilterTabs
+              options={tabOptions}
+              activeId={activeCategory}
+              onChange={setActiveCategory}
+              counts={counts}
+              panelId="projects-results"
+              label="Filter projects by category"
+            />
+          )}
 
           {/* ---- LOADING ---- */}
           {projects === null && !error && (
@@ -214,8 +240,55 @@ export function Projects() {
             </div>
           )}
 
-          {/* ---- LOADED / EMPTY ---- */}
-          {projects !== null && !error && (
+          {/* ---- NO VERIFIED PROJECTS YET ----
+              A genuinely different state from "your filter matched nothing", and
+              it needs genuinely different words.
+
+              `EmptyState` says "this category is still being compiled, try
+              another filter" — which is wrong here, because there is nothing to
+              filter. Saying "try another filter" to a visitor who can see no
+              filters at all is worse than saying nothing.
+
+              So when there are no verified records the filter bar is not
+              rendered either, and this panel explains the actual position —
+              VNR is new, the portfolio is being compiled, and the fastest way to
+              see the work is to ask for it directly. */}
+          {projects !== null && !error && projects.length === 0 && (
+            <div className="mt-10">
+              <SurfaceCard className="flex flex-col items-center px-6 py-14 text-center">
+                <span
+                  aria-hidden="true"
+                  className="grid size-12 place-items-center rounded-full border border-gold/30 text-gold"
+                >
+                  <Camera className="size-5" strokeWidth={1.5} />
+                </span>
+                <h2 className="mt-5 font-display text-h3 font-bold text-strong">
+                  Our project portfolio is being compiled.
+                </h2>
+                <p className="mt-3 max-w-lg text-lead text-text">
+                  VNR Constructions is a new business, and we would rather show
+                  you nothing than show you work we have not done. Completed
+                  projects, with their own site photography, appear here as soon
+                  as they are verified.
+                </p>
+                <p className="mt-4 max-w-lg text-fine text-text-muted">
+                  If you have a plot or a project in mind, we can walk you through
+                  comparable work and a realistic scope for your own site.
+                </p>
+                <div className="mt-7 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:gap-4">
+                  <Button to={ROUTES.contact} variant="goldGradient" size="lg" fullWidth className="sm:w-auto">
+                    Discuss your project
+                  </Button>
+                  <Button to={ROUTES.services} variant="outline" size="lg" fullWidth className="sm:w-auto">
+                    See our services
+                  </Button>
+                </div>
+              </SurfaceCard>
+            </div>
+          )}
+
+          {/* ---- LOADED ---- */}
+          {projects !== null && !error && projects.length > 0 && (
             <>
               <p aria-live="polite" className="sr-only">
                 {filtered.length === 0

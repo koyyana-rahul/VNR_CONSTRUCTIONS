@@ -33,7 +33,7 @@ const EXPLORE = [navHome, ...nav, ...navSecondary].map((item) => ({
  * ============================================================================
  * Deep black-blue ground, gold top border, light text, gold headings.
  * Logo, "Building Better Tomorrows" tagline, a short construction-and-interiors
- * introduction, Explore links, contact details, Hyderabad/Telangana, and a
+ * introduction, Explore links, contact details, the service area, and a
  * copyright year generated at render time — never hard-coded, which would go
  * stale in January.
  *

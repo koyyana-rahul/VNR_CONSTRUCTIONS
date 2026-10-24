@@ -37,6 +37,23 @@ export function Gallery() {
   const step = (delta) =>
     setIndex((i) => (i === null ? i : (i + delta + gallery.items.length) % gallery.items.length));
 
+  /* THE SECTION IS NOT RENDERED WHILE EVERY IMAGE IS A PLACEHOLDER.
+
+     These six tiles are generated concept artwork, not photographs of anything
+     VNR built. They were previously published on the homepage behind a
+     "development visuals" notice — honest, but still six interiors presented as
+     inspiration by a business that has not completed a project yet. For a new
+     company that undercuts the message more than the section adds.
+
+     The brief asks for project examples "when verified"; there are none, so the
+     section goes rather than showing filler. The hero photograph and the
+     interiors/services sections already carry the visual weight.
+
+     This is a RETURNING section: replace `gallery.items` with real photography
+     and set `isPlaceholder: false` in src/data/home.js and it renders again,
+     unchanged. Nothing else needs editing. */
+  if (gallery.isPlaceholder) return null;
+
   return (
     <Section id="gallery" tone="navy2">
       <Container size="page">

@@ -30,7 +30,7 @@ import { company, telHref, whatsappHref } from '../../config/company.js';
  * it says what actually happened. The original site used `alert()`, which this
  * replaces with an accessible, styled, keyboard-navigable result.
  */
-export function ContactSection() {
+export function ContactSection({ showHeading = true }) {
   const [result, setResult] = useState(null);
   const [sending, setSending] = useState(false);
 
@@ -63,9 +63,21 @@ export function ContactSection() {
   return (
     <Section id="contact" tone="navy">
       <Container size="page">
-        <Reveal>
-          <SectionHeading title="Tell Us About Your Project." align="center" />
-        </Reveal>
+        {/* `showHeading={false}` on /contact.
+
+           This section is shared by the homepage and the contact page, and it
+           used to render its own "Tell Us About Your Project." heading. The
+           contact page ALSO renders that exact string as its <h1>, so visiting
+           /contact showed the same headline twice, one directly above the
+           other — which read as a rendering fault rather than a design.
+
+           The page owns the heading; the shared section owns the panel. The
+           homepage keeps the heading here because it has no page-level one. */}
+        {showHeading && (
+          <Reveal>
+            <SectionHeading title="Tell Us About Your Project." align="center" />
+          </Reveal>
+        )}
 
         <Reveal delay={60}>
           <div className="glass-panel mx-auto mt-12 max-w-5xl rounded-sm border border-gold-medium p-6 sm:p-8 lg:p-10">
@@ -97,23 +109,23 @@ export function ContactSection() {
                     </li>
                   )}
 
-                  {whatsappHrefWithForm && (
-                    <li className="flex items-start gap-3">
-                      <IconBadge name="MessageCircle" size="sm" className="mt-0.5" />
-                      <a
-                        href={whatsappHrefWithForm}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="min-w-0 rounded-sm"
-                      >
-                        <span className="block font-semibold text-text-primary">WhatsApp</span>
-                        <span className="text-text-muted transition-colors hover:text-gold-light">
-                          Message us directly
-                        </span>
-                      </a>
-                    </li>
-                  )}
+                  {/* WHATSAPP — a real button, and LAST in the column.
 
+                     It was previously just another row in the details list,
+                     styled identically to the phone number: "WhatsApp /
+                     Message us directly" in grey. For the fastest route to a
+                     human — the one most visitors actually want — it was the
+                     least visible thing on the panel, and on /contact the
+                     floating WhatsApp button is deliberately suppressed (it
+                     would sit on top of the submit button). So this was the only
+                     WhatsApp affordance on the page and it looked like a
+                     footnote.
+
+                     It also sits at the END of the list, after "Project types".
+                     Placed mid-list it split the three factual detail rows in
+                     two, so the button visually separated "Service area / Phone"
+                     from "Project types" — the information and the action were
+                     interleaved. Details first, then the one action. */}
                   <li className="flex items-start gap-3">
                       <IconBadge name="Boxes" size="sm" className="mt-0.5" />
                     <span>
@@ -125,6 +137,28 @@ export function ContactSection() {
                       </span>
                     </span>
                   </li>
+
+                  {whatsappHrefWithForm && (
+                    <li className="mt-2">
+                      <a
+                        href={whatsappHrefWithForm}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group flex min-h-12 w-full items-center justify-center gap-2.5 rounded-sm border border-[#25D366]/45 bg-[#25D366]/12 px-4 font-display text-sm font-bold text-[#25D366] transition-colors duration-200 hover:border-[#25D366] hover:bg-[#25D366]/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#25D366] motion-reduce:transition-none"
+                      >
+                        <MessageCircle
+                          className="size-4 shrink-0"
+                          strokeWidth={2}
+                          aria-hidden="true"
+                        />
+                        Message us on WhatsApp
+                      </a>
+                      <span className="mt-2 block text-fine text-text-muted">
+                        Opens WhatsApp with your details ready to send. Nothing is
+                        sent from this page.
+                      </span>
+                    </li>
+                  )}
                 </ul>
               </div>
 

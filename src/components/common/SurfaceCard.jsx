@@ -39,8 +39,13 @@ import { cn } from '../../utils/cn.js';
  * four pages no longer need their own card styling:
  *
  *     border  var(--color-gold-subtle)   <- the reference .glass-card border
- *     bg      brand-mist at 70%          <- ~rgb(13 32 48 / 82%)
+ *     bg      var(--color-glass-card)     <- the SAME token .glass-card uses
  *     shadow  --shadow-card
+ *
+ * `bg-glass-card` resolves to `--color-glass-card` (rgb(13 32 48 / 82%)). This
+ * tone previously used `bg-brand-mist/70`, which is rgb(16 42 61 / 70%) — a
+ * different colour at a different alpha. Two definitions of "a glass card" were
+ * rendering as visibly different shades side by side on Projects and Packages.
  *
  * The reference `.glass-card` also sets `backdrop-filter: blur(10px)`. It is
  * deliberately NOT reproduced here: that blur exists to soften the hero
@@ -64,7 +69,7 @@ export function SurfaceCard({
   const tones = {
     ivory: 'border-line bg-brand-white',
     warm: 'border-line bg-surface-warm',
-    glass: 'border-gold-subtle bg-brand-mist/70 shadow-card',
+    glass: 'border-gold-subtle bg-glass-card shadow-card',
     navy: 'border-line bg-brand-deep',
   };
 

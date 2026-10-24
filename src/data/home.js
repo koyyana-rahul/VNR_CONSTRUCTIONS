@@ -31,6 +31,20 @@
  *   signal that it is not ready to publish.
  */
 
+/**
+ * The six supplied service entries live in `data/services.js` as
+ * `featuredServices`, next to the eight detailed per-service records, so there
+ * is ONE file that owns service content.
+ *
+ * They are imported here and re-exported under the original name so this module
+ * keeps a stable surface: `HomePage.jsx`, `Services.jsx` and
+ * `scripts/check-company-data.mjs` all import `services` from here and none of
+ * them needed changing.
+ */
+import { featuredServices as services } from './services.js';
+
+export { services };
+
 /* ---- Section 3: Hero --------------------------------------------------- */
 
 export const hero = {
@@ -111,75 +125,19 @@ export const highlights = [
     description: 'One place to begin',
   },
   {
-    id: 'hyderabad',
+    id: 'visakhapatnam',
     icon: 'MapPinned',
-    title: 'Hyderabad Service',
+    title: 'Visakhapatnam Service',
     description: 'Local project discussions',
   },
 ];
 
 /* ---- Section 5: Services -------------------------------------------------
    Titles and order are supplied verbatim. Descriptions are DRAFT — see the
-   provenance note at the top of this file. */
+   provenance note at the top of this file.
 
-export const services = [
-  {
-    id: 'independent-house',
-    number: '01',
-    title: 'Independent House Construction',
-    icon: 'House',
-    description:
-      'Ground-up construction of independent houses, taking the work from structure and shell through to finishing.',
-    copyStatus: 'draft',
-  },
-  {
-    id: 'interior-solutions',
-    number: '02',
-    title: 'Complete Interior Solutions',
-    icon: 'PaintbrushVertical',
-    description:
-      'Interior work planned as one package, so layout, joinery, surfaces and fittings are decided together rather than in stages.',
-    copyStatus: 'draft',
-  },
-  {
-    id: 'modular-kitchens',
-    number: '03',
-    title: 'Modular Kitchens',
-    icon: 'CookingPot',
-    description:
-      'Modular kitchen layouts with storage, worktops and hardware chosen around how the kitchen is actually used.',
-    copyStatus: 'draft',
-  },
-  {
-    id: 'elevation-exterior',
-    number: '04',
-    title: 'Elevation & Exterior Design',
-    // A framed elevation, not another house — `Home` would have been a third
-    // identical glyph on the same screen.
-    icon: 'Frame',
-    description:
-      'Exterior elevation and facade decisions considered for proportion, climate response and finish.',
-    copyStatus: 'draft',
-  },
-  {
-    id: 'bathrooms-fittings',
-    number: '05',
-    title: 'Bathrooms & Fittings',
-    icon: 'ShowerHead',
-    description:
-      'Bathroom layouts specified as one coordinated scope, covering waterproofing, tiling and fittings together.',
-    copyStatus: 'draft',
-  },
-  {
-    id: 'lighting-wardrobes',
-    number: '06',
-    title: 'Lighting & Wardrobes',
-    icon: 'Lamp',
-    description:
-      'Lighting placement and built-in wardrobes planned around how each room is used, not fitted in afterwards.',
-    copyStatus: 'draft',
-  },
-];
+   The records themselves now live in `data/services.js` as
+   `featuredServices` and are imported + re-exported at the top of this file. */
 
 /* ---- Section 6: About ---------------------------------------------------
    Heading and tagline are supplied. The introduction and the four value
@@ -189,13 +147,13 @@ export const about = {
   title: 'Building Better Tomorrows.',
   tagline: 'Construction and interiors, under one roof.',
   introduction:
-    'VNR Constructions works across home construction and premium interiors in Hyderabad and Telangana. Because structure and finishing sit with the same team, a project is discussed as one scope instead of being handed between separate contractors.',
+    'VNR Constructions works across home construction and premium interiors in Visakhapatnam and Andhra Pradesh. Because structure and finishing sit with the same team, a project is discussed as one scope instead of being handed between separate contractors.',
   copyStatus: 'draft',
   values: [
     { id: 'value-1', text: 'One team for construction and interiors.', copyStatus: 'draft' },
     { id: 'value-2', text: 'Material choices discussed before work begins.', copyStatus: 'draft' },
     { id: 'value-3', text: 'Clear scope, pricing and a written quotation.', copyStatus: 'draft' },
-    { id: 'value-4', text: 'Familiar with Hyderabad and Telangana sites.', copyStatus: 'draft' },
+    { id: 'value-4', text: 'Familiar with Visakhapatnam and Andhra Pradesh sites.', copyStatus: 'draft' },
   ],
   image: '/images/about-project.svg',
   imageNeedsReplacement: true,
@@ -342,21 +300,25 @@ export const navSecondary = [
     to: '/projects',
     label: 'Our Projects',
     description: 'Completed and in-progress work',
+    icon: 'Images',
   },
   {
     to: '/packages',
     label: 'Packages',
     description: 'Compare three build scopes',
+    icon: 'Package',
   },
   {
     to: '/estimate',
     label: 'Cost Estimator',
     description: 'Indicative budget in seconds',
+    icon: 'Calculator',
   },
   {
     to: '/quality',
     label: 'Quality Standards',
     description: 'How each trade is handled',
+    icon: 'ShieldCheck',
   },
 ];
 

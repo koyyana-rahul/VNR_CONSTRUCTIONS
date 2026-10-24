@@ -1,7 +1,57 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { ChevronDown } from 'lucide-react';
+import { m } from 'motion/react';
+import {
+  ChevronDown,
+  Images,
+  Package,
+  Calculator,
+  ShieldCheck,
+} from 'lucide-react';
 import { cn } from '../../utils/cn.js';
+
+/**
+ * Icon for a "Worth Seeing" destination, chosen by name from the nav data.
+ *
+ * Mapped here rather than passed as a component in `navSecondary`, because that
+ * file is plain content consumed by the drawer and the footer too — storing JSX
+ * in a data module is what makes data files awkward to edit safely.
+ *
+ * An unknown name renders nothing rather than throwing, so adding a nav entry
+ * without an icon degrades to a clean text-only row instead of breaking the
+ * header.
+ */
+const NAV_ICONS = { Images, Package, Calculator, ShieldCheck };
+
+function NavIcon({ name }) {
+  const Icon = NAV_ICONS[name];
+  if (!Icon) return null;
+  return <Icon className="size-4" strokeWidth={1.75} />;
+}
+
+/**
+ * Panel entrance.
+ *
+ * A short 4px rise plus a fade on the shared `EASE` curve — under 200ms, so it
+ * never delays a click.
+ *
+ * ENTRANCE ONLY, DELIBERATELY NO `exit`.
+ * An `<AnimatePresence>` wrapper is the obvious way to add a closing animation,
+ * and it was rejected here. Presence keeps the panel mounted for the duration of
+ * the exit tween, which leaves a screen full of focusable links in the tab order
+ * while they fade out — exactly the keyboard trap this component's
+ * `{open && …}` guard exists to prevent, documented at the top of this file.
+ * An entrance that plays on open costs nothing; an exit that keeps dead links
+ * focusable costs accessibility.
+ *
+ * Under `prefers-reduced-motion` the global stylesheet collapses transition
+ * durations, and this entrance is a short non-essential flourish — the panel
+ * still appears instantly and remains fully usable.
+ */
+const panelVariants = {
+  hidden: { opacity: 0, y: -4, scale: 0.98 },
+  visible: { opacity: 1, y: 0, scale: 1 },
+};
 
 /**
  * ============================================================================
@@ -149,19 +199,32 @@ export function HeaderMoreMenu({ items, className }) {
       </button>
 
       {open && (
-        <div
+        <m.div
           id={panelId}
           ref={panelRef}
+          /* GLASS, not a flat navy slab.
+
+             The panel sat directly on the header, so an opaque `bg-navy-2`
+             rectangle read as a hole punched out of the chrome rather than
+             something floating above it. `glass-panel` is the same treatment
+             the mobile drawer and the consultation modal already use: a
+             translucent navy surface with a gold hairline, and a backdrop blur
+             gated behind @supports so a browser without `backdrop-filter`
+             falls back to a solid, still-readable navy rather than a washed-out
+             one. */
           className={cn(
-            'absolute right-0 top-full z-10 mt-2 w-64 overflow-hidden rounded-sm',
-            'border border-gold-medium bg-navy-2 shadow-header',
+            'glass-panel absolute right-0 top-full z-10 mt-2 w-[19rem] overflow-hidden rounded-sm',
+            'border border-gold-medium shadow-header',
           )}
+          variants={panelVariants}
+          initial="hidden"
+          animate="visible"
         >
           <nav aria-label="More pages">
             {/* The same grouping heading the drawer uses, inside the panel this
                 time. It tells a visitor who arrived straight from the drawer
                 exactly what they are looking at. */}
-            <p className="border-b border-white/10 px-4 pb-2 pt-3 font-sans text-[0.6875rem] font-bold uppercase tracking-[0.18em] text-text-muted">
+            <p className="border-b border-white/10 px-4 pb-2.5 pt-3 font-sans text-[0.6875rem] font-bold uppercase tracking-[0.18em] text-gold">
               Also worth seeing
             </p>
             <ul>
@@ -170,25 +233,63 @@ export function HeaderMoreMenu({ items, className }) {
                   <NavLink
                     to={item.to}
                     onClick={() => setOpen(false)}
-                    aria-description={item.description}
                     className={({ isActive }) =>
                       cn(
-                        'flex min-h-12 items-center px-4 py-2.5',
-                        'font-sans text-[0.9375rem] font-semibold',
+                        'group flex min-h-14 items-center gap-3 px-4 py-2.5',
                         'transition-colors duration-200',
-                        isActive
-                          ? 'bg-gold/10 text-gold-light'
-                          : 'text-text-secondary hover:bg-white/6 hover:text-gold-light',
+                        'motion-reduce:transition-none',
+                        isActive ? 'bg-gold/10' : 'hover:bg-white/6 focus-visible:bg-white/6',
                       )
                     }
                   >
-                    {item.label}
+                    {({ isActive }) => (
+                      <>
+                        {/* An icon gives each destination a recognisable shape
+                            instead of four identical rows of text. */}
+                        <span
+                          aria-hidden="true"
+                          className={cn(
+                            'grid size-8 shrink-0 place-items-center rounded-sm border transition-colors duration-200 motion-reduce:transition-none',
+                            isActive
+                              ? 'border-gold/45 bg-gold/12 text-gold-light'
+                              : 'border-white/10 text-text-muted group-hover:border-gold/40 group-hover:text-gold',
+                          )}
+                        >
+                          <NavIcon name={item.icon} />
+                        </span>
+
+                        {/* Label AND description.
+
+                            The description used to be attached through
+                            `aria-description`, which announces it to a screen
+                            reader while showing a sighted visitor nothing — so
+                            the one line explaining where each link goes was
+                            invisible to most people. Rendering it is also better
+                            accessibility: the same information now reaches
+                            everyone instead of only screen-reader users. */}
+                        <span className="min-w-0">
+                          <span
+                            className={cn(
+                              'block font-sans text-[0.9375rem] font-semibold leading-tight transition-colors duration-200 motion-reduce:transition-none',
+                              isActive
+                                ? 'text-gold-light'
+                                : 'text-text-primary group-hover:text-gold-light',
+                            )}
+                          >
+                            {item.label}
+                          </span>
+                          <span className="mt-0.5 block font-sans text-fine leading-snug text-text-muted">
+                            {item.description}
+                          </span>
+                        </span>
+                      </>
+                    )}
                   </NavLink>
                 </li>
               ))}
             </ul>
           </nav>
-        </div>
+        </m.div>
       )}
     </div>
   );

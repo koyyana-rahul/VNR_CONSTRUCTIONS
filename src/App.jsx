@@ -1,9 +1,9 @@
-import { lazy, Suspense } from 'react';
+import { lazy } from 'react';
 import { LazyMotion } from 'motion/react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Layout } from './components/layout/Layout.jsx';
 import { ConsultationModalProvider } from './components/forms/ConsultationContext.jsx';
-import { RouteFallback } from './components/common/RouteFallback.jsx';
+import { PageTransition } from './components/motion/PageTransition.jsx';
 import HomePage from './pages/HomePage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 
@@ -57,7 +57,11 @@ export function App() {
       >
         <ConsultationModalProvider renderModal={() => <LazyConsultationModal />}>
           <Layout>
-            <Suspense fallback={<RouteFallback />}>
+            {/* PageTransition owns the Suspense boundary and the cross-fade.
+                It sits INSIDE <Layout> so the header, footer and floating
+                action are never remounted by a navigation. See PageTransition.jsx
+                for why `mode="wait"` and `initial={false}` are both required. */}
+            <PageTransition>
               <Routes>
                 <Route path="/" element={<HomePage />} />
                 <Route path="/services" element={<Services />} />
@@ -76,7 +80,7 @@ export function App() {
                 <Route path="/privacy-policy" element={<PrivacyPolicy />} />
                 <Route path="*" element={<NotFoundPage />} />
               </Routes>
-            </Suspense>
+            </PageTransition>
           </Layout>
         </ConsultationModalProvider>
       </LazyMotion>

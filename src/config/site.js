@@ -76,8 +76,8 @@ export const PAGE_SEO = {
     path: '/contact',
   },
   [ROUTES.projects]: {
-    title: `Project Portfolio — ${company.name}`,
-    description: `Browse ${company.name} projects by category, location and completion status.`,
+    title: `Completed Projects — ${company.name}`,
+    description: `Completed construction and interiors projects by ${company.name} in ${company.serviceAreas.list.join(' and ')}. Only verified work is published, with site photography.`,
     path: '/projects',
   },
   [ROUTES.packages]: {

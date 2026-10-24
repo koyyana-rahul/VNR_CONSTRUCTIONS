@@ -75,6 +75,26 @@
   --color-line-strong: #2f465a;
   --color-field: var(--color-input-background);
 
+  /* ---- Glass surfaces (Level 2 / Level 3) -------------------------------
+     These live in `@theme` rather than only in the `--vnr-*` named tokens so
+     Tailwind generates real utilities from them (`bg-glass-card`).
+
+     That matters because the same glass panel was previously defined TWICE
+     with two different sets of numbers:
+
+       .glass-card (CSS)          rgb(13 32 48 / 82%)
+       SurfaceCard `glass` tone   brand-mist (#102A3D) at 70%
+
+     Those are rgb(13 32 48 / 82%) and rgb(16 42 61 / 70%) — different colour
+     AND different alpha, for what the code describes as the same surface. On
+     the Projects and Packages pages, where `.glass-card` sits next to a
+     SurfaceCard, the two were visibly different shades of navy.
+
+     One token, one value, both callers. */
+  --color-glass-card: rgb(13 32 48 / 82%);
+  --color-glass-card-hover: rgb(16 42 61 / 92%);
+  --color-glass-panel: rgb(7 23 39 / 72%);
+
   /* ---- Gold transparency ramp (controlled, never neon) ------------------- */
   --color-gold-subtle: #d9ad4538; /* ~22% */
   --color-gold-medium: #d9ad456b; /* ~42% */
@@ -565,11 +585,15 @@
     --vnr-border-gold: rgb(217 173 69 / 30%);
 
     /* Glass surfaces. Alpha values are deliberate: readable over any
-       underlying surface, never a washed-out panel. */
+       underlying surface, never a washed-out panel.
+
+       The card/panel values alias the @theme tokens so the CSS classes and the
+       JSX components resolve to exactly the same colour. See the note on
+       --color-glass-card above. */
     --vnr-glass-header: rgb(4 13 22 / 88%);
-    --vnr-glass-card: rgb(13 32 48 / 82%);
-    --vnr-glass-card-hover: rgb(16 42 61 / 92%);
-    --vnr-glass-panel: rgb(7 23 39 / 72%);
+    --vnr-glass-card: var(--color-glass-card);
+    --vnr-glass-card-hover: var(--color-glass-card-hover);
+    --vnr-glass-panel: var(--color-glass-panel);
 
     --vnr-shadow-card: 0 14px 35px rgb(0 0 0 / 20%);
     --vnr-shadow-header: 0 8px 28px rgb(0 0 0 / 28%);

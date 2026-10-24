@@ -15,6 +15,7 @@
 
 import { readFileSync } from 'node:fs';
 import { ROUTES } from '../src/config/site.js';
+import { company } from '../src/config/company.js';
 import { projects } from '../src/data/projects.js';
 import { services } from '../src/data/services.js';
 import { testimonials } from '../src/data/testimonials.js';
@@ -112,11 +113,26 @@ const checks = [  {
   },
   {
     label: 'Logo file supplied',
-    // The placeholder still contains its own documentation comment.
-    ok: !/PLACEHOLDER LOGO/.test(
-      readFileSync(new URL('../public/vnr-logo.svg', import.meta.url), 'utf8'),
-    ),
-    fix: 'Replace public/vnr-logo.svg with the supplied artwork',
+    // The path is DERIVED from `company.logo.src` rather than hard-coded.
+    //
+    // It used to be `../public/vnr-logo.svg`, which was the original placeholder.
+    // That asset was replaced by the supplied `vnr-logo.png` and its generated
+    // trim `vnr-logo-trim.png`, so this check threw ENOENT and the whole
+    // launch-checklist command crashed before printing anything — so the one
+    // command meant to tell you what is still outstanding could not run.
+    //
+    // Reading the path from the config that the site actually renders means this
+    // can never drift from the asset again.
+    ok: (() => {
+      try {
+        const logoPath = new URL(`../public${company.logo.src}`, import.meta.url);
+        return !/PLACEHOLDER LOGO/.test(readFileSync(logoPath, 'utf8'));
+      } catch {
+        // A missing file is itself a failure, not a crash.
+        return false;
+      }
+    })(),
+    fix: `Replace public${company.logo.src} with the supplied artwork`,
   },
   {
     label: 'Logo variant confirmed (light vs transparent)',

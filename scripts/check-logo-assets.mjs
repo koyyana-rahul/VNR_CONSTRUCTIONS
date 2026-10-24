@@ -107,7 +107,18 @@ for (const token of ['--logo-w', '--logo-w-drawer', '--logo-w-footer']) {
    company.logo.src referencing a file that was renamed out from under it,
    which 404'd into the SPA fallback and rendered as alt text in the header. */
 const configSrc = readFileSync(resolve(__dirname, '../src/config/company.js'), 'utf8');
-const declared = configSrc.match(/src:\s*'([^']*vnr-logo[^']*)'/)?.[1];
+/* QUOTE-AGNOSTIC ON PURPOSE.
+
+   This used to be `/src:\s*'([^']*vnr-logo[^']*)'/` — single quotes only. A
+   whole-file reformat that switched `company.js` to double quotes (a
+   pre-existing working-tree change, not a deliberate edit) made this regex
+   stop matching, so `npm run build` began failing with
+   "company.logo.src not found" even though the config was correct.
+
+   A build check must not depend on formatting. The character class accepts
+   either quote style, so the check reports what it actually cares about: which
+   logo the site is configured to render. */
+const declared = configSrc.match(/src:\s*['"]([^'"]*vnr-logo[^'"]*)['"]/)?.[1];
 if (!declared) {
   fail('company.logo.src not found in src/config/company.js');
 } else if (existsSync(resolve(PUBLIC_DIR, declared.replace(/^\//, '')))) {

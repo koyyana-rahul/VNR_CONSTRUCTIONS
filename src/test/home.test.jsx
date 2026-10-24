@@ -68,8 +68,10 @@ describe('Homepage — reference section order', () => {
       'Building Better Tomorrows.', //  6. About
       'Your Project, Step by Step', //  7. Process
       'Rich Details. Thoughtful Living.', //  8. Interiors
-      'Imagine the Possibilities', //  9. Gallery
-      'Tell Us About Your Project.', //  10. Contact
+      // The inspiration gallery (9) is intentionally absent: its tiles are
+      // generated concept artwork, not work VNR has done. It returns when
+      // `gallery.isPlaceholder` is false.
+      'Tell Us About Your Project.', //  9. Contact
     ];
 
     const text = document.body.textContent;
@@ -160,7 +162,7 @@ describe('Homepage — reference section order', () => {
       ['Quality Materials', 'Thoughtful product selection'],
       ['Modern Designs', 'Style with functionality'],
       ['Construction & Interiors', 'One place to begin'],
-      ['Hyderabad Service', 'Local project discussions'],
+      ['Visakhapatnam Service', 'Local project discussions'],
     ].forEach(([title, description]) => {
       expect(screen.getByText(title)).toBeInTheDocument();
       expect(screen.getByText(description)).toBeInTheDocument();
@@ -180,25 +182,61 @@ describe('Homepage — reference section order', () => {
   it('shows the topbar service message, location and clickable phone', () => {
     renderShell();
     expect(screen.getByText(/premium home construction & interiors/i)).toBeInTheDocument();
-    // Appears in the topbar and again in the footer.
-    expect(screen.getAllByText(/hyderabad, telangana/i).length).toBeGreaterThan(0);
+
+    /* Read the location from the config rather than hard-coding it. The service
+       area changed from Hyderabad, Telangana to Visakhapatnam, Andhra Pradesh
+       on 2026-10-18, and this assertion silently broke on that change — which is
+       exactly the failure mode sourcing it from `company` prevents.
+
+       It also verifies the topbar and footer agree, because both render the same
+       `company.serviceAreas` value. */
+    const expected = company.serviceAreas.list.join(', ');
+    expect(
+      screen.getAllByText(new RegExp(expected.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i')).length,
+      `topbar and footer should both show "${expected}"`,
+    ).toBeGreaterThan(0);
 
     const tel = document.querySelector('a[href="tel:+919030425656"]');
     expect(tel, 'phone must be a real tel: link').not.toBeNull();
     expect(tel.textContent).toContain('9030425656');
   });
 
-  it('labels the gallery visuals as development placeholders, not VNR projects', () => {
+  it('publishes no development visuals on the homepage', () => {
     renderHome();
-    expect(
-      screen.getByText(/not vnr project photography/i),
-    ).toBeInTheDocument();
 
-    // Alt text on every tile must not imply these are real completed projects.
-    const galleryAlts = [...document.querySelectorAll('img')]
-      .map((i) => i.getAttribute('alt') ?? '')
-      .filter((alt) => alt.startsWith('Development visual'));
-    expect(galleryAlts.length).toBeGreaterThan(0);
+    /* Previously this asserted the gallery WAS on the page and that every tile
+       carried a "Development visual" alt plus a visible disclaimer.
+
+       The behaviour has deliberately changed: placeholder artwork is no longer
+       published on the homepage at all, because a new business showing six
+       generated interiors as inspiration undercuts its own credibility more than
+       the section adds.
+
+       The guarantee is therefore stronger and simpler — assert the visuals are
+       absent rather than merely labelled. This still fails if the gallery is
+       reintroduced without real photography. */
+    expect(
+      screen.queryByText(/not vnr project photography/i),
+    ).not.toBeInTheDocument();
+
+    /* Scoped to the GALLERY specifically, not to every "Development visual" alt.
+
+       About still shows a floor-plan graphic and Interiors still shows a promo
+       visual; both are honestly labelled illustrations of a process, not
+       claimed project photographs, and both are legitimate. What must not
+       appear is gallery project imagery, so that is what is asserted — by
+       source filename, which is unambiguous. */
+    const galleryImages = [...document.querySelectorAll('img')].filter((i) =>
+      /gallery-0\d\.svg/.test(i.getAttribute('src') || ''),
+    );
+    expect(galleryImages).toHaveLength(0);
+
+    // The supplied hero photograph — the one real image the homepage owns —
+    // must still be present.
+    const hero = [...document.querySelectorAll('img')].find((i) =>
+      (i.getAttribute('src') || '').includes('Hero.png'),
+    );
+    expect(hero, 'the supplied hero photograph must still render').toBeTruthy();
   });
 
   it('renders the drafted copy instead of the source-copy placeholders', () => {
@@ -257,7 +295,7 @@ describe('Contact form', () => {
     await user.type(screen.getByLabelText(/your name/i), 'Anita Rao');
     await user.type(screen.getByLabelText(/phone number/i), '12345');
     await user.selectOptions(screen.getByLabelText(/service required/i), 'Modular Kitchens');
-    await user.type(screen.getByLabelText(/project location/i), 'Gachibowli');
+    await user.type(screen.getByLabelText(/project location/i), 'MVP Colony');
     await user.click(screen.getByRole('button', { name: /request a callback/i }));
 
     expect(
@@ -272,7 +310,7 @@ describe('Contact form', () => {
     await user.type(screen.getByLabelText(/your name/i), 'Anita Rao');
     await user.type(screen.getByLabelText(/phone number/i), '9876543210');
     await user.selectOptions(screen.getByLabelText(/service required/i), 'Modular Kitchens');
-    await user.type(screen.getByLabelText(/project location/i), 'Gachibowli');
+    await user.type(screen.getByLabelText(/project location/i), 'MVP Colony');
     await user.click(screen.getByRole('checkbox'));
     await user.click(screen.getByRole('button', { name: /request a callback/i }));
 
@@ -303,6 +341,6 @@ describe('Navigation config', () => {
   it('uses the confirmed phone and service area', () => {
     expect(company.phone.dial).toBe('+919030425656');
     expect(company.phone.needsConfirmation).toBe(false);
-    expect(company.serviceAreas.list).toEqual(['Hyderabad', 'Telangana']);
+    expect(company.serviceAreas.list).toEqual(['Visakhapatnam', 'Andhra Pradesh']);
   });
 });

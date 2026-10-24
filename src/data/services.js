@@ -1,4 +1,86 @@
 /**
+ * THE SIX SUPPLIED SERVICES — the homepage / services-page set.
+ *
+ * These were previously declared in `data/home.js` and duplicated the
+ * `services` array below, which meant the two service lists could drift and
+ * nothing recorded that they were two views of one thing.
+ *
+ * They are genuinely two different things and are kept as two named exports
+ * rather than merged:
+ *
+ *   featuredServices  six client-supplied marketing entries, in the supplied
+ *                     order, used by the homepage and /services
+ *   services          eight detailed per-service records used by
+ *                     /services/:slug (intro, inclusions, exclusions, FAQs)
+ *
+ * `data/home.js` re-exports `featuredServices` as `services`, so every
+ * existing import from that module is unchanged and there is now ONE file to
+ * edit when a service changes.
+ *
+ * `copyStatus: 'draft'` is preserved exactly: the descriptions are written
+ * scope, not client-approved wording, and `npm run check:company` reports
+ * them as outstanding.
+ */
+export const featuredServices = [
+  {
+    id: 'independent-house',
+    number: '01',
+    title: 'Independent House Construction',
+    icon: 'House',
+    description:
+      'Ground-up construction of independent houses, taking the work from structure and shell through to finishing.',
+    copyStatus: 'draft',
+  },
+  {
+    id: 'interior-solutions',
+    number: '02',
+    title: 'Complete Interior Solutions',
+    icon: 'PaintbrushVertical',
+    description:
+      'Interior work planned as one package, so layout, joinery, surfaces and fittings are decided together rather than in stages.',
+    copyStatus: 'draft',
+  },
+  {
+    id: 'modular-kitchens',
+    number: '03',
+    title: 'Modular Kitchens',
+    icon: 'CookingPot',
+    description:
+      'Modular kitchen layouts with storage, worktops and hardware chosen around how the kitchen is actually used.',
+    copyStatus: 'draft',
+  },
+  {
+    id: 'elevation-exterior',
+    number: '04',
+    title: 'Elevation & Exterior Design',
+    // A framed elevation, not another house — `Home` would have been a third
+    // identical glyph on the same screen.
+    icon: 'Frame',
+    description:
+      'Exterior elevation and facade decisions considered for proportion, climate response and finish.',
+    copyStatus: 'draft',
+  },
+  {
+    id: 'bathrooms-fittings',
+    number: '05',
+    title: 'Bathrooms & Fittings',
+    icon: 'ShowerHead',
+    description:
+      'Bathroom layouts specified as one coordinated scope, covering waterproofing, tiling and fittings together.',
+    copyStatus: 'draft',
+  },
+  {
+    id: 'lighting-wardrobes',
+    number: '06',
+    title: 'Lighting & Wardrobes',
+    icon: 'Lamp',
+    description:
+      'Lighting placement and built-in wardrobes planned around how each room is used, not fitted in afterwards.',
+    copyStatus: 'draft',
+  },
+];
+
+/**
  * Services offered by VNR Constructions.
  *
  * The brief lists these as "candidate categories until VNR confirms its actual

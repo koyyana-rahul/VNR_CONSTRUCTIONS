@@ -125,7 +125,7 @@ describe('contact validation', () => {
     fullName: 'Anita Rao',
     phone: '9876543210',
     service: 'Modular Kitchens',
-    location: 'Gachibowli, Hyderabad',
+    location: 'MVP Colony, Visakhapatnam',
     consent: true,
   };
 

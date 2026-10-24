@@ -22,7 +22,7 @@ import { highlights } from '../../data/home.js';
  * information: a full extra screen of scrolling before the services section
  * even starts, filled with whitespace and nothing else.
  *
- * The headings are short ("Quality Materials", "Modern Designs", "Hyderabad
+ * The headings are short ("Quality Materials", "Modern Designs", "Visakhapatnam
  * Service"), so two of them fit a 171px column without truncating anything.
  * The one that does wrap — "Construction & Interiors" — wraps to two lines
  * inside its own cell, which is what a grid row is for.

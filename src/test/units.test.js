@@ -51,7 +51,7 @@ describe('contactFormSchema', () => {
     fullName: 'Anita Rao',
     phone: '9876543210',
     service: 'Modular Kitchens',
-    location: 'Gachibowli, Hyderabad',
+    location: 'MVP Colony, Visakhapatnam',
     consent: true,
   };
 
@@ -227,14 +227,14 @@ describe('buildWhatsAppMessage', () => {
       fullName: 'Anita Rao',
       phone: '9876543210',
       service: 'Modular Kitchens',
-      location: 'Gachibowli',
+      location: 'MVP Colony',
       message: 'Two bedrooms.',
     });
 
     expect(message).toContain('Anita Rao');
     expect(message).toContain('9876543210');
     expect(message).toContain('Modular Kitchens');
-    expect(message).toContain('Gachibowli');
+    expect(message).toContain('MVP Colony');
     expect(message).toContain('Two bedrooms.');
   });
 

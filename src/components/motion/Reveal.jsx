@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, createElement } from 'react';
 import { m, useReducedMotion } from 'motion/react';
-import { fadeUp, staggerContainer, staggerItem, DURATION } from './variants.js';
+import { fadeUp, staggerContainer, staggerItem } from './variants.js';
 import { resolveTag } from './resolveTag.js';
 
 /**
@@ -211,47 +211,6 @@ export function StaggerItem({ children, as = m.div, className, ...rest }) {
   }
 
   return createElement(Tag, { className, variants: staggerItem, ...rest }, children);
-}
-
-/** Restrained entrance for the hero — plays on mount, not on scroll. */
-export function HeroEnter({ children, className, delay = 0, as = m.div, ...rest }) {
-  const canAnimate = useCanAnimate();
-  const Tag = useMemo(() => resolveTag(as), [as]);
-
-  if (!canAnimate) {
-    return createElement(Tag, { className, ...rest }, children);
-  }
-
-  return createElement(
-    Tag,
-    {
-      className,
-      initial: { opacity: 0, y: 24 },
-      animate: { opacity: 1, y: 0 },
-      transition: { duration: DURATION.slow, delay, ease: [0.22, 1, 0.36, 1] },
-      ...rest,
-    },
-    children,
-  );
-}
-
-/** Subtle scroll-linked parallax for decorative backdrops. */
-export function Parallax({ children, distance = 40, className }) {
-  const canAnimate = useCanAnimate();
-
-  if (!canAnimate) return <div className={className}>{children}</div>;
-
-  return (
-    <m.div
-      className={className}
-      initial={{ y: 0 }}
-      whileInView={{ y: -distance }}
-      viewport={{ once: false, amount: 0 }}
-      transition={{ duration: 1.2, ease: 'easeOut' }}
-    >
-      {children}
-    </m.div>
-  );
 }
 
 export default Reveal;

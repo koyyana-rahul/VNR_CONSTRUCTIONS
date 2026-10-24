@@ -36,12 +36,12 @@
  */
 export const promo = {
   enabled: true,
-  label: 'Construction starting price*',
+  label: "Construction starting price*",
   /** Stored as a number so it can be formatted, never hard-coded twice. */
   rate: 1799,
-  unit: '/ sq. ft.',
+  unit: "/ sq. ft.",
   disclaimer:
-    '*Indicative starting price. Final cost depends on the agreed scope, materials, site conditions and the written quotation.',
+    "*Indicative starting price. Final cost depends on the agreed scope, materials, site conditions and the written quotation.",
   needsConfirmation: false,
 };
 
@@ -53,27 +53,27 @@ export const COMPANY_DATA_IS_VERIFIED = false;
  * `npm run check:company` script to print a launch checklist.
  */
 export const PENDING_FIELDS = [
-  // Phone, WhatsApp number and Hyderabad service area are confirmed.
-  'company.email',
-  'company.address (street + postal code)',
-  'company.hours',
-  'company.socials',
-  'company.gstNumber',
-  'company.establishmentYear',
-  'company.logo (supplied artwork — see /reference)',
-  'company.promo (verify the ₹1,799/sq ft figure and disclaimer wording)',
-  'company.projects (src/data/projects.js — all placeholder)',
-  'company.packages / estimator rates (src/config/estimator.js)',
-  'company.testimonials (none supplied — section hidden)',
-  'verbatim website copy + imagery (awaiting /reference files)',
+  // Phone, WhatsApp number and the Visakhapatnam service area are confirmed.
+  "company.email",
+  "company.address (street + postal code)",
+  "company.hours",
+  "company.socials",
+  "company.gstNumber",
+  "company.establishmentYear",
+  "company.logo (supplied artwork — see /reference)",
+  "company.promo (verify the ₹1,799/sq ft figure and disclaimer wording)",
+  "company.projects (src/data/projects.js — all placeholder)",
+  "company.packages / estimator rates (src/config/estimator.js)",
+  "company.testimonials (none supplied — section hidden)",
+  "verbatim website copy + imagery (awaiting /reference files)",
 ];
 
 export const company = {
   /** ---- Identity ------------------------------------------------------- */
-  name: 'VNR Constructions',
+  name: "VNR Constructions",
   legalName: null, // e.g. 'VNR Constructions LLP' — add if the legal entity differs
-  shortName: 'VNR',
-  tagline: 'Building Your Vision Into Reality.',
+  shortName: "VNR",
+  tagline: "Building Your Vision Into Reality.",
   needsConfirmation: true,
 
   /**
@@ -112,7 +112,7 @@ export const company = {
      * from the original by scripts/build-logo-assets.mjs on every build, and
      * the original itself is never modified.
      */
-    src: '/vnr-logo-trim.png',
+    src: "/vnr-logo-trim.png",
     /**
      * Intrinsic box of the delivered display asset: 1495 x 670 (aspect 2.2313).
      *
@@ -142,27 +142,32 @@ export const company = {
      * exists — and note that even then, a light backing would still be required
      * on the navy header for the black monogram to be readable.
      */
-    variant: 'light',
+    variant: "light",
     needsConfirmation: true,
   },
 
   /** ---- Contact ---------------------------------------------------------
-   * CONFIRMED BY THE CLIENT on 2026-10-15: the phone number below and the
-   * Hyderabad, Telangana service area are correct and are published as
-   * verified. Everything else in this file is still outstanding.
+   * CONFIRMED BY THE CLIENT on 2026-10-15: the phone number below is correct
+   * and is published as verified.
+   *
+   * SERVICE AREA CHANGED 2026-10-18: the client moved the service area from
+   * Hyderabad, Telangana to VISAKHAPATNAM, ANDHRA PRADESH. The phone number is
+   * unchanged and remains client-confirmed.
+   *
+   * Everything else in this file is still outstanding.
    * -------------------------------------------------------------------- */
   phone: {
-    display: '+91 90304 25656',
+    display: "+91 90304 25656",
     // tel: links need the country code first, no spaces or plus.
-    dial: '+919030425656',
+    dial: "+919030425656",
     // Formatted as the client wrote it, for the topbar/footer display.
-    raw: '9030425656',
+    raw: "9030425656",
     needsConfirmation: false,
   },
 
   whatsapp: {
     // Same verified number; WhatsApp deep links use the digits-only form.
-    number: '9030425656',
+    number: "9030425656",
     needsConfirmation: false,
   },
 
@@ -174,10 +179,10 @@ export const company = {
   address: {
     line1: null,
     line2: null,
-    city: 'Hyderabad',
-    state: 'Telangana',
+    city: "Visakhapatnam",
+    state: "Andhra Pradesh",
     postalCode: null,
-    country: 'India',
+    country: "India",
     /**
      * Only set once a street address is verified. Until then no map link is
      * rendered anywhere, because an unverified pin would be a dead link.
@@ -188,7 +193,7 @@ export const company = {
 
   /** Regions VNR actually serves. Drives the service-area SEO text. */
   serviceAreas: {
-    list: ['Hyderabad', 'Telangana'],
+    list: ["Visakhapatnam", "Andhra Pradesh"],
     needsConfirmation: false,
   },
 
@@ -218,9 +223,9 @@ export const company = {
 
   /** ---- SEO ------------------------------------------------------------- */
   seo: {
-    siteUrl: 'https://www.vnrconstructions.com',
+    siteUrl: "https://www.vnrconstructions.com",
     needsConfirmation: true, // confirm the real production domain
-    defaultOgImage: '/og-image.svg',
+    defaultOgImage: "/og-image.svg",
     /**
      * No aggregate rating, no review counts, no star ratings are published
      * because none have been verified. Publishing them would be fake review
@@ -237,7 +242,9 @@ export const company = {
 export const hasPhone = Boolean(company.phone.dial);
 export const hasWhatsApp = Boolean(company.whatsapp.number);
 export const hasEmail = Boolean(company.email.display);
-export const hasAddress = Boolean(company.address.line1 || company.address.city);
+export const hasAddress = Boolean(
+  company.address.line1 || company.address.city,
+);
 export const hasSocials = company.socials.list.length > 0;
 
 /** Returns a `tel:` href, or null when no verified number exists. */
@@ -251,10 +258,10 @@ export function mailtoHref() {
 }
 
 /** Returns a WhatsApp deep link, or null when no verified number exists. */
-export function whatsappHref(text = '') {
+export function whatsappHref(text = "") {
   if (!hasWhatsApp) return null;
   const message = text.trim();
-  return `https://wa.me/${company.whatsapp.number}${message ? `?text=${encodeURIComponent(message)}` : ''}`;
+  return `https://wa.me/${company.whatsapp.number}${message ? `?text=${encodeURIComponent(message)}` : ""}`;
 }
 
 /** Structured address object for JSON-LD, or null when unverified. */
@@ -262,7 +269,7 @@ export function schemaAddress() {
   if (!hasAddress) return null;
   const { line1, line2, city, state, postalCode, country } = company.address;
   return {
-    ...(line1 && { streetAddress: [line1, line2].filter(Boolean).join(', ') }),
+    ...(line1 && { streetAddress: [line1, line2].filter(Boolean).join(", ") }),
     ...(city && { addressLocality: city }),
     ...(state && { addressRegion: state }),
     ...(postalCode && { postalCode }),
@@ -277,8 +284,8 @@ export function schemaAddress() {
  */
 export function organizationSchema() {
   const schema = {
-    '@context': 'https://schema.org',
-    '@type': 'GeneralContractor',
+    "@context": "https://schema.org",
+    "@type": "GeneralContractor",
     name: company.name,
     url: company.seo.siteUrl,
     slogan: company.tagline,
@@ -288,10 +295,10 @@ export function organizationSchema() {
   if (hasPhone) schema.telephone = company.phone.display;
   if (hasEmail) schema.email = company.email.display;
   const address = schemaAddress();
-  if (address) schema.address = { '@type': 'PostalAddress', ...address };
+  if (address) schema.address = { "@type": "PostalAddress", ...address };
   if (company.serviceAreas.list.length) {
     schema.areaServed = company.serviceAreas.list.map((area) => ({
-      '@type': 'Place',
+      "@type": "Place",
       name: area,
     }));
   }

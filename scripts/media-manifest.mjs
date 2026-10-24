@@ -88,7 +88,7 @@ const SLOTS = [
     ratio: '4/3',
     minWidth: 1600,
     subject:
-      'VNR staff or a supervised site walk on a live plot in Hyderabad. Real faces, real site, PPE where appropriate. Candid, not posed for a handshake.',
+      'VNR staff or a supervised site walk on a live plot in Visakhapatnam. Real faces, real site, PPE where appropriate. Candid, not posed for a handshake.',
     alt: 'The VNR Constructions team on site during a construction walkthrough.',
     vnrOwn: true,
     count: 1,
@@ -202,7 +202,7 @@ const SLOTS = [
     minWidth: 1600,
     subject:
       'Per project: the finished exterior, then each principal room, then any detail worth showing. Consistent framing across the set. Include the location and month in the file name, e.g. independent-home-01-begumpet-2026-03-01.jpg.',
-    alt: 'Describe what is actually visible, e.g. "Ground-floor living room of a completed independent home in Begumpet, Hyderabad." Never "project photo".',
+    alt: 'Describe what is actually visible, e.g. "Ground-floor living room of a completed independent home in MVP Colony, Visakhapatnam." Never "project photo".',
     vnrOwn: true,
     count: 3,
   },

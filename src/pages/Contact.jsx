@@ -32,7 +32,10 @@ export function Contact() {
         </Container>
       </div>
 
-      <ContactSection />
+      {/* `showHeading={false}` — this page renders its own <h1> directly above,
+          with the eyebrow and lead. Without it the same "Tell Us About Your
+          Project." headline appeared twice in a row. */}
+      <ContactSection showHeading={false} />
 
       <Section tone="navy2" spacing="tight">
         <Container size="page">

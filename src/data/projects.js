@@ -366,6 +366,37 @@ export const projects = [
 /** True while any record is still placeholder data. Drives the notice banner. */
 export const hasPlaceholderProjects = projects.some((p) => !p.verified);
 
+/**
+ * THE ONLY LIST THE PUBLIC PORTFOLIO MAY RENDER.
+ *
+ * The eight records above are development placeholders: they exist to prove the
+ * filtering, gallery and detail-page system works end to end. They are not real
+ * VNR projects and they have no photography.
+ *
+ * Everything below this line still worked on them — the cards, filters, detail
+ * pages and related-projects rail are all exercised by the test suite — but the
+ * PORTFOLIO PAGE now reads from `verifiedProjects` instead of `projects`. A
+ * brand-new business that publishes eight "Sample Entry" projects on its public
+ * site invites exactly the wrong conclusion: that it has built eight houses.
+ *
+ * So until real records arrive with `verified: true`, the page shows an honest
+ * "work in progress" panel and a route to contact, rather than a grid of
+ * placeholders each carrying an "Illustrative" badge.
+ *
+ * Dropping in a real project is a one-line change:
+ *
+ *     id, slug, title, category, location, status, year,
+ *     verified: true,
+ *     summary, description, images: [{ src, alt }], specs, relatedIds
+ *
+ * It appears automatically — the cards, filters, gallery and related rail all
+ * read from this list, so nothing else needs touching.
+ */
+export const verifiedProjects = projects.filter((p) => p.verified);
+
+/** Convenience flag so a component need not import an empty array to test it. */
+export const hasVerifiedProjects = verifiedProjects.length > 0;
+
 /* ---- Lookups ------------------------------------------------------------- */
 
 export const getProjectBySlug = (slug) => projects.find((p) => p.slug === slug);

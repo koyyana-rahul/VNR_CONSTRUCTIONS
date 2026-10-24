@@ -58,23 +58,29 @@ describe('every page renders without crashing', () => {
 });
 
 describe('Home renders without crashing', () => {
-  it('renders all eleven reference sections', () => {
+  it('renders every homepage section that has something real to show', () => {
     const { container } = renderPage(<HomePage />);
     const text = container.textContent;
 
     [
-      // 1-2 are in Layout, 11 is the footer
+      // 1-2 are in Layout, the last is the footer.
       'Your Dream Home. Our Commitment.', // 3 Hero
       'Quality Materials', // 4 Highlights
       'Complete Solutions for Your Home', // 5 Services
       'Building Better Tomorrows.', // 6 About
       'Your Project, Step by Step', // 7 Process
       'Rich Details. Thoughtful Living.', // 8 Interiors
-      'Imagine the Possibilities', // 9 Gallery
-      'Tell Us About Your Project.', // 10 Contact
+      'Tell Us About Your Project.', // 9 Contact
     ].forEach((heading) => {
       expect(text, heading).toContain(heading);
     });
+
+    /* The inspiration gallery used to be asserted here. It is deliberately no
+       longer rendered: its six tiles are generated concept artwork, not anything
+       VNR built, and publishing them on the homepage of a new business costs
+       more credibility than the section adds. It returns automatically once
+       `gallery.items` holds real photography and `isPlaceholder` is false. */
+    expect(text).not.toContain('Imagine the Possibilities');
   });
 
   it('publishes no fabricated statistics', () => {
@@ -89,6 +95,24 @@ describe('Home renders without crashing', () => {
 
   it('does not present development visuals as completed projects', () => {
     const { container } = renderPage(<HomePage />);
-    expect(container.textContent).toMatch(/not vnr project photography/i);
+    const text = container.textContent;
+
+    /* This used to assert that the gallery was present AND carried a
+       "not VNR project photography" notice — i.e. that fake visuals were at
+       least labelled.
+
+       The guarantee is now stronger: the placeholder visuals are not published
+       on the homepage at all, so there is nothing to misread. Asserting the
+       absence of the notice as well proves the gallery really was removed
+       rather than silently relabelled. */
+    expect(text).not.toMatch(/not vnr project photography/i);
+
+    /* No gallery project imagery reaches the page under any label. About and
+       Interiors keep their own honestly-labelled illustrative graphics, which
+       are process illustrations rather than claimed completed work. */
+    const galleryImages = [...container.querySelectorAll('img')].filter((i) =>
+      /gallery-0\d\.svg/.test(i.getAttribute('src') || ''),
+    );
+    expect(galleryImages).toHaveLength(0);
   });
 });
